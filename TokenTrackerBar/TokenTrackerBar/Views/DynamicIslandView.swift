@@ -388,6 +388,8 @@ struct DynamicIslandView: View {
             return (nil, "Flash", limitPercentText(for: metric) ?? "--")
         case .geminiLite:
             return (nil, "Lite", limitPercentText(for: metric) ?? "--")
+        case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps:
+            return ("speedometer", metric.menuLabel, toolSpeedText(for: metric) ?? "--")
         default:
             return (nil, metric.menuLabel, limitPercentText(for: metric) ?? "--")
         }
@@ -398,6 +400,13 @@ struct DynamicIslandView: View {
     private func limitPercentText(for metric: MenuBarDisplayMetric) -> String? {
         guard let pct = viewModel.usageLimits?.utilizationPercent(for: metric) else { return nil }
         return LimitsSettingsStore.formatPercentText(pct)
+    }
+
+    /// Tool speed for a wing, matching the menu bar's value formatting.
+    private func toolSpeedText(for metric: MenuBarDisplayMetric) -> String? {
+        guard let source = metric.speedSource, let speed = viewModel.toolSpeed(for: source) else { return nil }
+        let text = ToolSpeedFormat.text(speed)
+        return text.isEmpty ? nil : text
     }
 
     private func measured<Content: View>(_ content: Content) -> some View {

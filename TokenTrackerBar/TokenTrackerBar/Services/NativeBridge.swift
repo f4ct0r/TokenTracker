@@ -39,7 +39,8 @@ final class NativeBridge {
         // Re-push settings whenever selectable menu-bar items change so the
         // dropdown tracks provider availability and per-window data presence.
         viewModel.$usageLimits
-            .map { Self.availableItemsFingerprint(for: $0) }
+            .combineLatest(viewModel.$toolSpeeds)
+            .map { limits, speeds in Self.availableItemsFingerprint(for: limits, toolSpeedSources: Self.speedSources(from: speeds)) }
             .removeDuplicates()
             .dropFirst()
             .receive(on: RunLoop.main)
@@ -71,13 +72,23 @@ final class NativeBridge {
     /// Compact selectable item fingerprint used only for `usageLimits`
     /// publisher de-duplication. It mirrors the available id list without
     /// constructing the full dashboard payload dictionaries.
-    private static func availableItemsFingerprint(for limits: UsageLimitsResponse?) -> String {
+    private static func availableItemsFingerprint(
+        for limits: UsageLimitsResponse?,
+        toolSpeedSources: Set<String>? = nil
+    ) -> String {
         MenuBarDisplayPreferences.availableItemIDs(
             for: limits,
             keepingSelected: MenuBarDisplayPreferences.read(),
-            hiddenProviders: LimitsSettingsStore.shared.hiddenProviders
+            hiddenProviders: LimitsSettingsStore.shared.hiddenProviders,
+            toolSpeedSources: toolSpeedSources
         )
             .joined(separator: "|")
+    }
+
+    /// Sources that reported a positive measured rate. Kept as a helper so the
+    /// fingerprint and the payload always read the same set.
+    private static func speedSources(from speeds: [ToolSpeed]) -> Set<String> {
+        Set(speeds.compactMap { $0.positiveRate == nil ? nil : $0.source })
     }
 
     // MARK: - Message dispatch
@@ -303,10 +314,12 @@ final class NativeBridge {
         let limitsSettings = LimitsSettingsStore.shared
         let hiddenProviders = limitsSettings.hiddenProviders
         let menuBarItems = MenuBarDisplayPreferences.read()
+        let toolSpeedSources = viewModel.map { Self.speedSources(from: $0.toolSpeeds) }
         let availableItemIDs = MenuBarDisplayPreferences.availableItemIDs(
             for: viewModel?.usageLimits,
             keepingSelected: menuBarItems,
-            hiddenProviders: hiddenProviders
+            hiddenProviders: hiddenProviders,
+            toolSpeedSources: toolSpeedSources
         )
         // Filter the PAYLOAD against currently-available ids, but never persist
         // the pruned list. Availability is transient state: a single 4xx from a
@@ -326,7 +339,8 @@ final class NativeBridge {
             "menuBarAvailableItems": MenuBarDisplayPreferences.availableItemsPayload(
                 for: viewModel?.usageLimits,
                 keepingSelected: normalizedMenuBarItems,
-                hiddenProviders: hiddenProviders
+                hiddenProviders: hiddenProviders,
+                toolSpeedSources: toolSpeedSources
             ),
             "menuBarMaxItems": MenuBarDisplayPreferences.maxVisibleItems,
             "menuBarIconStyle": MenuBarIconStyle.current().rawValue,

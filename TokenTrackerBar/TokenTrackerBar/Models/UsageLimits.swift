@@ -49,7 +49,10 @@ extension UsageLimitsResponse {
             return value
         }
         switch metric {
-        case .todayTokens, .todayCost, .last7dTokens, .totalTokens, .totalCost:
+        case .todayTokens, .todayCost, .last7dTokens, .totalTokens, .totalCost,
+             .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps:
+            // Speed slots have no quota window; StatusBarController and the
+            // island read toolSpeeds directly instead of a percentage.
             return nil
         case .claude5h:
             return guarded(claude.configured, claude.error, claude.fiveHour?.utilization)

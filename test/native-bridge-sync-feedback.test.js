@@ -52,12 +52,12 @@ test("NativeBridge settings fingerprint tracks available menu items", () => {
 
   assert.match(
     source,
-    /viewModel\.\$usageLimits[\s\S]*?\.map\s*\{\s*Self\.availableItemsFingerprint\(for:\s*\$0\)\s*\}/,
+    /viewModel\.\$usageLimits[\s\S]*?\.map\s*\{\s*limits,\s*speeds\s+in\s+Self\.availableItemsFingerprint\(for:\s*limits,\s*toolSpeedSources:\s*Self\.speedSources\(from:\s*speeds\)\)\s*\}/,
     "usage limit updates should be fingerprinted by the actual available menu items",
   );
   assert.match(
     source,
-    /private static func availableItemsFingerprint[\s\S]*?MenuBarDisplayPreferences\.availableItemIDs\(\s*for:\s*limits,\s*keepingSelected:\s*MenuBarDisplayPreferences\.read\(\),\s*hiddenProviders:\s*LimitsSettingsStore\.shared\.hiddenProviders\s*\)[\s\S]*?\.joined\(separator:\s*"\|"\)/,
+    /private static func availableItemsFingerprint[\s\S]*?MenuBarDisplayPreferences\.availableItemIDs\(\s*for:\s*limits,\s*keepingSelected:\s*MenuBarDisplayPreferences\.read\(\),\s*hiddenProviders:\s*LimitsSettingsStore\.shared\.hiddenProviders,\s*toolSpeedSources:\s*toolSpeedSources\s*\)[\s\S]*?\.joined\(separator:\s*"\|"\)/,
     "fingerprint should use the same available ids as the settings payload without building full dictionaries",
   );
   assert.doesNotMatch(
@@ -77,7 +77,7 @@ test("NativeBridge self-heals saved menu bar selections against available items"
 
   assert.match(
     source,
-    /let\s+availableItemIDs\s*=\s*MenuBarDisplayPreferences\.availableItemIDs\(\s*for:\s*viewModel\?\.usageLimits,\s*keepingSelected:\s*menuBarItems,\s*hiddenProviders:\s*hiddenProviders\s*\)/,
+    /let\s+availableItemIDs\s*=\s*MenuBarDisplayPreferences\.availableItemIDs\(\s*for:\s*viewModel\?\.usageLimits,\s*keepingSelected:\s*menuBarItems,\s*hiddenProviders:\s*hiddenProviders,\s*toolSpeedSources:\s*toolSpeedSources\s*\)/,
     "pushSettings should compute the current selectable ids from usage limits and hidden providers",
   );
   assert.match(

@@ -450,6 +450,11 @@ final class StatusBarController: NSObject {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.updateStatsDisplay() }
             .store(in: &cancellables)
+
+        viewModel.$toolSpeeds
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.updateStatsDisplay() }
+            .store(in: &cancellables)
     }
 
     private func updateStatsDisplay() {
@@ -686,8 +691,20 @@ final class StatusBarController: NSObject {
                 return genericLimitValue(id: id, metric: metric, configured: viewModel.usageLimits?.devin?.configured, error: viewModel.usageLimits?.devin?.error, window: viewModel.usageLimits?.devin?.primaryWindow)
             case .devinWeekly:
                 return genericLimitValue(id: id, metric: metric, configured: viewModel.usageLimits?.devin?.configured, error: viewModel.usageLimits?.devin?.error, window: viewModel.usageLimits?.devin?.secondaryWindow)
+            case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps:
+                return toolSpeedValue(id: id, metric: metric)
             }
         }
+    }
+
+    /// Measured generation speed for a tool today, or nil while no timed
+    /// request exists (the slot then renders nothing, like an absent window).
+    private func toolSpeedValue(id: String, metric: MenuBarDisplayMetric) -> MenuBarDisplayValue? {
+        guard let source = metric.speedSource,
+              let speed = viewModel.toolSpeed(for: source) else { return nil }
+        let text = ToolSpeedFormat.text(speed)
+        guard !text.isEmpty else { return nil }
+        return MenuBarDisplayValue(id: id, label: metric.menuLabel, value: text)
     }
 
     private func codexLimitValue(id: String, metric: MenuBarDisplayMetric, window: CodexWindow?) -> MenuBarDisplayValue? {

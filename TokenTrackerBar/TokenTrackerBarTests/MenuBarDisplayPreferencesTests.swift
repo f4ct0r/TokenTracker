@@ -197,6 +197,38 @@ final class MenuBarDisplayPreferencesTests: XCTestCase {
         }
     }
 
+    /// Tool-speed slots are offered only for tools that measured a positive rate
+    /// today; a selected slot survives a load that has no data yet.
+    func testToolSpeedMetricsRequireMeasuredSamples() {
+        let none = MenuBarDisplayPreferences.availableItemIDs(for: nil)
+        XCTAssertFalse(none.contains(MenuBarDisplayMetric.piDesktopTps.rawValue))
+        XCTAssertFalse(none.contains(MenuBarDisplayMetric.dshTps.rawValue))
+
+        let available = MenuBarDisplayPreferences.availableItemIDs(
+            for: nil,
+            toolSpeedSources: ["pi-desktop", "dsh"]
+        )
+        XCTAssertTrue(available.contains(MenuBarDisplayMetric.piDesktopTps.rawValue))
+        XCTAssertTrue(available.contains(MenuBarDisplayMetric.dshTps.rawValue))
+        XCTAssertFalse(available.contains(MenuBarDisplayMetric.claudeTps.rawValue))
+
+        let kept = MenuBarDisplayPreferences.availableItemIDs(
+            keepingSelected: [MenuBarDisplayMetric.claudeTps.rawValue],
+            toolSpeedSources: []
+        )
+        XCTAssertTrue(kept.contains(MenuBarDisplayMetric.claudeTps.rawValue))
+
+        XCTAssertEqual(
+            MenuBarDisplayPreferences.summarySelection(for: [MenuBarDisplayMetric.dshTps.rawValue]),
+            [.speed]
+        )
+        XCTAssertEqual(MenuBarDisplayMetric.piDesktopTps.speedSource, "pi-desktop")
+        XCTAssertEqual(MenuBarDisplayMetric.dshTps.settingsCategory, "speed")
+        XCTAssertNil(MenuBarDisplayMetric.dshTps.providerKey)
+        XCTAssertEqual(ToolSpeedFormat.text(28.3), "28 t/s")
+        XCTAssertEqual(ToolSpeedFormat.text(4.26), "4.3 t/s")
+    }
+
     /// The Command Code GOAT plan reports a server-derived monthly credit pool;
     /// its menu-bar slot must be offered only while that window is present.
     func testCommandCodeMonthlyMetricAppearsOnlyWithMonthlyWindow() throws {

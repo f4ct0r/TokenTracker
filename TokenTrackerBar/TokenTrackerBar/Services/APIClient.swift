@@ -133,6 +133,21 @@ actor APIClient {
 		]))
 	}
 
+    /// Per-tool generation speed (tok/s) for one local day, from the local
+    /// session analytics (`by_source_speed=1`). Aggregate-only; no prompts or
+    /// per-request rows travel in this payload.
+    func fetchToolSpeeds(from: String, to: String) async throws -> [ToolSpeed] {
+        let response: ToolSpeedsResponse = try await fetch(
+            "/functions/tokentracker-session-insights",
+            queryItems: withTimeZoneQueryItems([
+                URLQueryItem(name: "from", value: from),
+                URLQueryItem(name: "to", value: to),
+                URLQueryItem(name: "by_source_speed", value: "1")
+            ])
+        )
+        return response.sources
+    }
+
 	func fetchHourly(day: String) async throws -> AccountFetchResult<HourlyUsageResponse> {
 		try await fetchWithSource("/functions/tokentracker-usage-hourly", queryItems: withAccountQueryItems([
 			URLQueryItem(name: "day", value: day)

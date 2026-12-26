@@ -51,6 +51,9 @@ class DashboardViewModel: ObservableObject {
     @Published var modelBreakdown: ModelBreakdownResponse?
     @Published var projectUsage: ProjectUsageResponse?
     @Published var usageLimits: UsageLimitsResponse?
+    /// Per-tool generation speed for today, from the local session analytics.
+    /// Empty until the first load (or when no reader recorded timing yet).
+    @Published var toolSpeeds: [ToolSpeed] = []
     @Published var subscriptions: [SubscriptionRecord] = []
 
     @Published var isLoading = false
@@ -165,6 +168,16 @@ class DashboardViewModel: ObservableObject {
     // Today card (always today)
     var todayTokens: Int { todaySummary?.totals.totalTokens ?? 0 }
     var todayCost: String { TokenFormatter.formatCostFromString(todaySummary?.totals.totalCostUsd) }
+
+    /// Sources with a positive measured rate today. The menu-bar dropdown
+    /// offers a tool's TPS slot only when this set names it.
+    var toolSpeedSources: Set<String> {
+        Set(toolSpeeds.compactMap { $0.positiveRate == nil ? nil : $0.source })
+    }
+
+    func toolSpeed(for source: String) -> Double? {
+        toolSpeeds.first { $0.source == source }?.positiveRate
+    }
 
     // Rolling stats (always 30-day window)
     var last7dTokens: Int { rollingSummary?.rolling.last7d.totals.billableTotalTokens ?? 0 }
@@ -448,6 +461,9 @@ class DashboardViewModel: ObservableObject {
                 await self.refreshSubscriptions()
             }
         }
+        // Speed is best-effort and non-blocking: the local server builds the
+        // session sidecar on first request, which must not hold up the cards.
+        Task { @MainActor in await self.refreshToolSpeeds() }
 
         // A partial API failure means the starting snapshot was not fully
         // covered. Restore it alongside any events that arrived during the
@@ -680,6 +696,11 @@ class DashboardViewModel: ObservableObject {
 
         isLoading = true
         isMenuBarSummaryLoading = true
+        if summaries.contains(.speed) {
+            // Only a selected TPS slot pays for the session-analytics request;
+            // it never blocks the summary/limits refresh path.
+            Task { @MainActor in await self.refreshToolSpeeds() }
+        }
         if checkHealth {
             serverOnline = await APIClient.shared.checkServerHealth()
             guard serverOnline, !isUiRefreshPaused else {
@@ -1228,6 +1249,19 @@ class DashboardViewModel: ObservableObject {
         // request leaves boundary scheduling to its replacement.
         if limitsPublicationAuthority.isCurrent(issued) {
             scheduleResetBoundaryRefresh(for: usageLimits)
+        }
+    }
+
+    /// Best-effort per-tool speed refresh. A local server without session
+    /// analytics (or one still building its first sidecar) leaves the previous
+    /// sample in place instead of clearing the slot.
+    private func refreshToolSpeeds() async {
+        let today = DateHelpers.todayString()
+        do {
+            let speeds = try await APIClient.shared.fetchToolSpeeds(from: today, to: today)
+            self.toolSpeeds = speeds
+        } catch {
+            Self.logger.debug("Tool speed refresh failed: \(error.localizedDescription, privacy: .public)")
         }
     }
 

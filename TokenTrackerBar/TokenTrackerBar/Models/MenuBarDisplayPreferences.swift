@@ -44,6 +44,13 @@ enum MenuBarDisplayMetric: String, CaseIterable {
     case qoderUltimate
     case devinDaily
     case devinWeekly
+    // Per-tool generation speed (tok/s) from the local session analytics.
+    // Only tools whose readers record request timing have a slot.
+    case claudeTps
+    case codexTps
+    case zcodeTps
+    case dshTps
+    case piDesktopTps
 
     var menuLabel: String {
         switch self {
@@ -92,6 +99,11 @@ enum MenuBarDisplayMetric: String, CaseIterable {
         case .qoderUltimate: return "Qd Ult"
         case .devinDaily: return "Dv Day"
         case .devinWeekly: return "Dv Wk"
+        case .claudeTps: return "Cl TPS"
+        case .codexTps: return "Cx TPS"
+        case .zcodeTps: return "ZC TPS"
+        case .dshTps: return "DSH TPS"
+        case .piDesktopTps: return "PD TPS"
         }
     }
 
@@ -140,6 +152,11 @@ enum MenuBarDisplayMetric: String, CaseIterable {
         case .qoderUltimate: return "Qoder Ultimate Free Calls"
         case .devinDaily: return "Devin Daily Limit"
         case .devinWeekly: return "Devin Weekly Limit"
+        case .claudeTps: return "Claude Code TPS"
+        case .codexTps: return "Codex TPS"
+        case .zcodeTps: return "ZCode TPS"
+        case .dshTps: return "DeepSeek Harness TPS"
+        case .piDesktopTps: return "PI-Desktop TPS"
         }
     }
 
@@ -163,6 +180,21 @@ enum MenuBarDisplayMetric: String, CaseIterable {
              .qoderQuota, .qoderUltimate,
              .devinDaily, .devinWeekly:
             return "limits"
+        case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps:
+            return "speed"
+        }
+    }
+
+    /// Session-analytics source whose measured speed feeds this slot. `nil` for
+    /// every metric that is not a tool-speed slot.
+    var speedSource: String? {
+        switch self {
+        case .claudeTps: return "claude"
+        case .codexTps: return "codex"
+        case .zcodeTps: return "zcode"
+        case .dshTps: return "dsh"
+        case .piDesktopTps: return "pi-desktop"
+        default: return nil
         }
     }
 
@@ -171,7 +203,8 @@ enum MenuBarDisplayMetric: String, CaseIterable {
     /// limit slots for providers they've configured.
     var providerKey: String? {
         switch self {
-        case .todayTokens, .todayCost, .last7dTokens, .totalTokens, .totalCost:
+        case .todayTokens, .todayCost, .last7dTokens, .totalTokens, .totalCost,
+             .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps:
             return nil
         case .claude5h, .claude7d: return "claude"
         case .codex5h, .codex7d, .codexCredits, .codexSpark5h, .codexSpark7d: return "codex"
@@ -197,7 +230,10 @@ struct MenuBarSummarySelection: OptionSet, Equatable {
     static let today = MenuBarSummarySelection(rawValue: 1 << 0)
     static let rolling = MenuBarSummarySelection(rawValue: 1 << 1)
     static let total = MenuBarSummarySelection(rawValue: 1 << 2)
-    static let all: MenuBarSummarySelection = [.today, .rolling, .total]
+    /// Tool-speed slots need the local session analytics rather than a usage
+    /// summary, so they get their own refresh flag.
+    static let speed = MenuBarSummarySelection(rawValue: 1 << 3)
+    static let all: MenuBarSummarySelection = [.today, .rolling, .total, .speed]
 }
 
 private extension UsageLimitsResponse {
@@ -265,6 +301,8 @@ private extension UsageLimitsResponse {
         case .qoderUltimate: return qoder?.secondaryWindow != nil
         case .devinDaily: return devin?.primaryWindow != nil
         case .devinWeekly: return devin?.secondaryWindow != nil
+        // Speed slots are gated on measured samples, not on a limit window.
+        case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps: return true
         }
     }
 }
@@ -288,11 +326,20 @@ enum MenuBarDisplayPreferences {
     static func availableItemIDs(
         for limits: UsageLimitsResponse? = nil,
         keepingSelected selected: [String] = [],
-        hiddenProviders: Set<String> = []
+        hiddenProviders: Set<String> = [],
+        toolSpeedSources: Set<String>? = nil
     ) -> [String] {
         let selectedSet = Set(selected)
         return MenuBarDisplayMetric.allCases
             .filter { metric in
+                // Tool-speed slots appear once the session analytics report a
+                // measured rate for that tool; a selected slot survives until
+                // the next load proves the data gone (same rule as providers).
+                if let speedSource = metric.speedSource {
+                    if selectedSet.contains(metric.rawValue) { return true }
+                    guard let toolSpeedSources else { return false }
+                    return toolSpeedSources.contains(speedSource)
+                }
                 guard let provider = metric.providerKey else { return true }
                 if hiddenProviders.contains(provider) { return false }
                 if selectedSet.contains(metric.rawValue) {
@@ -313,7 +360,8 @@ enum MenuBarDisplayPreferences {
     static func availableItemsPayload(
         for limits: UsageLimitsResponse? = nil,
         keepingSelected selected: [String] = [],
-        hiddenProviders: Set<String> = []
+        hiddenProviders: Set<String> = [],
+        toolSpeedSources: Set<String>? = nil
     ) -> [[String: String]] {
         let noneEntry: [String: String] = [
             "id": noneID,
@@ -321,7 +369,12 @@ enum MenuBarDisplayPreferences {
             "shortLabel": "",
             "category": "none",
         ]
-        return [noneEntry] + availableItemIDs(for: limits, keepingSelected: selected, hiddenProviders: hiddenProviders)
+        return [noneEntry] + availableItemIDs(
+            for: limits,
+            keepingSelected: selected,
+            hiddenProviders: hiddenProviders,
+            toolSpeedSources: toolSpeedSources
+        )
             .compactMap { MenuBarDisplayMetric(rawValue: $0) }
             .map {
                 [
@@ -377,6 +430,8 @@ enum MenuBarDisplayPreferences {
                  .qoderQuota, .qoderUltimate,
                  .devinDaily, .devinWeekly:
                 break
+            case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps:
+                selection.insert(.speed)
             }
         }
     }

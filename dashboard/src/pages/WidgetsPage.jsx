@@ -259,6 +259,8 @@ function previewValueFor(item) {
       return "$8.42";
     case "limits":
       return "62%";
+    case "speed":
+      return "62 t/s";
     default:
       return item.id === "last7dTokens" ? "1.8B" : "203M";
   }
