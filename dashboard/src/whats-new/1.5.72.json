@@ -1,0 +1,25 @@
+{
+  "version": "1.5.72",
+  "items": [
+    {
+      "type": "new",
+      "en": "PI-Desktop sessions now report their generation speed (tok/s) and time to first token on the Sessions page, and their models join the Usage analysis Speed column.",
+      "zh": "PI-Desktop 会话现在会在 Sessions 页面显示生成速度（tok/s）与首 token 延迟，其模型也会出现在 Usage analysis 的 Speed 列。",
+      "zh-TW": "PI-Desktop 工作階段現在會在 Sessions 頁面顯示生成速度（tok/s）與首 token 延遲，其模型也會出現在 Usage analysis 的 Speed 欄。",
+      "ja": "PI-Desktop のセッションが Sessions ページに生成速度（tok/s）と初回トークンまでの時間を表示し、そのモデルは Usage analysis の Speed 列にも表示されます。",
+      "ko": "PI-Desktop 세션이 Sessions 페이지에 생성 속도(tok/s)와 첫 토큰까지의 시간을 표시하며, 해당 모델은 Usage analysis의 Speed 열에도 포함됩니다.",
+      "de": "PI-Desktop-Sitzungen zeigen jetzt ihre Generierungsgeschwindigkeit (tok/s) und Zeit bis zum ersten Token auf der Sessions-Seite, und ihre Modelle erscheinen auch in der Speed-Spalte der Usage analysis.",
+      "fr": "Les sessions PI-Desktop affichent désormais leur vitesse de génération (tok/s) et le délai avant le premier jeton sur la page Sessions, et leurs modèles apparaissent aussi dans la colonne Speed de l’Usage analysis."
+    },
+    {
+      "type": "new",
+      "en": "The macOS menu bar can now show a tool's measured speed (TPS) — Claude Code, Codex, ZCode, DeepSeek Harness and PI-Desktop — as its own slot.",
+      "zh": "macOS 菜单栏现在可以显示各工具的实测速度（TPS）——Claude Code、Codex、ZCode、DeepSeek Harness 和 PI-Desktop。",
+      "zh-TW": "macOS 選單列現在可以顯示各工具的實測速度（TPS）——Claude Code、Codex、ZCode、DeepSeek Harness 與 PI-Desktop。",
+      "ja": "macOS のメニューバーに、Claude Code・Codex・ZCode・DeepSeek Harness・PI-Desktop の実測速度（TPS）を個別のスロットとして表示できるようになりました。",
+      "ko": "macOS 메뉴 막대에서 Claude Code, Codex, ZCode, DeepSeek Harness, PI-Desktop의 측정된 속도(TPS)를 각각의 슬롯으로 표시할 수 있습니다.",
+      "de": "Die macOS-Menüleiste kann jetzt die gemessene Geschwindigkeit (TPS) eines Tools – Claude Code, Codex, ZCode, DeepSeek Harness und PI-Desktop – als eigenen Slot anzeigen.",
+      "fr": "La barre des menus de macOS peut désormais afficher la vitesse mesurée (TPS) d’un outil — Claude Code, Codex, ZCode, DeepSeek Harness et PI-Desktop — dans son propre emplacement."
+    }
+  ]
+}
