@@ -13,6 +13,7 @@ import { LocalOnlyNotice } from "../components/LocalOnlyNotice.jsx";
 import { copy } from "../lib/copy";
 import { cn } from "../lib/cn";
 import { getSessions } from "../lib/sessions-api";
+import { formatProviderDisplayName } from "../lib/provider-display";
 import { formatDuration, formatWhen } from "../lib/session-format";
 import { formatCompactNumber, formatUsdCurrency } from "../lib/format";
 import { useCurrency } from "../hooks/useCurrency";
@@ -59,6 +60,7 @@ const SOURCE_FILTERS = [
   { id: "omp", label: () => "oh-my-pi" },
   { id: "dsh", label: () => copy("provider.display.deepseek_harness") },
   { id: "pi", label: () => copy("provider.display.pi") },
+  { id: "pi-desktop", label: () => formatProviderDisplayName("pi-desktop") },
   { id: "antigravity", label: () => copy("limits.provider.antigravity") },
 ];
 

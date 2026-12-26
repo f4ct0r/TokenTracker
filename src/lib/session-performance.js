@@ -241,6 +241,17 @@ function createZcodePerformanceCollector() {
 }
 
 function createDshPerformanceCollector() {
+  return createStepTimedPerformanceCollector();
+}
+
+// PI-Desktop records one model call per assistant message and exposes its
+// timing directly (`usage.modelCall.durationMs` / `firstTokenMs`, or the older
+// `meta.responseDurationMs`), so it feeds the same step-timed collector shape.
+function createPiDesktopPerformanceCollector() {
+  return createStepTimedPerformanceCollector();
+}
+
+function createStepTimedPerformanceCollector() {
   const totals = accumulator();
   function consumeUsage({ model, outputTokens, start, end, firstToken } = {}) {
     // Step boundaries surround model work, before tool execution. Retry and
@@ -270,12 +281,40 @@ function modelTimings(sessions, include) {
   return [...totals.values()];
 }
 
+// Same weighted samples as modelTimings, grouped by the session's tool source
+// instead of its model. The menu-bar speed slots read this: one call answers
+// "how fast is each tool today" without shipping model-level rows.
+function sourceTimings(sessions, include) {
+  const totals = new Map();
+  for (const session of sessions) {
+    const source = typeof session?.source === "string" && session.source ? session.source : null;
+    if (!source) continue;
+    for (const bucket of session.performance_windows || []) {
+      if (!include(bucket) || !(bucket.duration_ms > 0) || !(bucket.output_tokens > 0)) continue;
+      const row = totals.get(source) || { source, output_tokens: 0, duration_ms: 0, requests: 0 };
+      row.output_tokens += nonNegative(bucket.output_tokens);
+      row.duration_ms += nonNegative(bucket.duration_ms);
+      row.requests += nonNegative(bucket.requests);
+      totals.set(source, row);
+    }
+  }
+  return [...totals.values()]
+    .map((row) => ({
+      ...row,
+      tokens_per_second: row.duration_ms > 0 && row.output_tokens > 0
+        ? row.output_tokens / (row.duration_ms / 1000) : null,
+    }))
+    .sort((left, right) => right.output_tokens - left.output_tokens);
+}
+
 module.exports = {
   modelTimings,
+  sourceTimings,
   normalizePerformance,
   mergePerformance,
   createClaudePerformanceCollector,
   createCodexPerformanceCollector,
   createZcodePerformanceCollector,
   createDshPerformanceCollector,
+  createPiDesktopPerformanceCollector,
 };

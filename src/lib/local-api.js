@@ -3769,6 +3769,17 @@ function createLocalApiHandler({ queuePath, serverVersion = null, trackerDataDir
           json(res, { models, ...(swrFlags || {}) });
           return true;
         }
+        if (url.searchParams.get("by_source_speed") === "1") {
+          const zone = getTimeZoneContext(url);
+          const { sourceTimings } = require("./session-performance");
+          const sources = sourceTimings(sessions, bucket => {
+            if (inWindow) return inWindow(bucket);
+            const day = rowDayKey(bucket, zone);
+            return day && (!from || day >= from) && (!to || day <= to);
+          });
+          json(res, { sources, ...(swrFlags || {}) });
+          return true;
+        }
         const includeSessions = wantsCsv || ["1", "true"].includes(url.searchParams.get("include_sessions"));
         const result = summarizeSessions(sessions, { from, to, includeSessions, ...getTimeZoneContext(url) });
         if (wantsCsv) {
