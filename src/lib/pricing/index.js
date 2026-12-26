@@ -354,6 +354,8 @@ function getRowPricing(row) {
 // reasoning_output_tokens is a subset marker, never a second line item.
 // free-pi follows the pi usage contract: `usage.reasoning` is a subset of
 // `output`, and its parser already excludes it from the fallback total.
+// pi-desktop follows the same contract: `meta.usage.reasoningTokens` is part of
+// `outputTokens` (its own `cost.output` is charged on outputTokens alone).
 function reasoningFoldsIntoOutput(row) {
   return (
     row.source === "codex" ||
@@ -362,7 +364,8 @@ function reasoningFoldsIntoOutput(row) {
     row.source === "omo" ||
     row.source === "cline" ||
     row.source === "muse" ||
-    row.source === "free-pi"
+    row.source === "free-pi" ||
+    row.source === "pi-desktop"
   );
 }
 

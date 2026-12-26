@@ -18662,6 +18662,119 @@ async function parseFreePiIncremental(options = {}) {
   });
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// PI-Desktop (Electron desktop harness, ~/.pi-desktop) — passive reader
+//
+// PI-Desktop keeps its own session store instead of pi's agent dir:
+//   ~/.pi-desktop/sessions/<session-id>.jsonl     (flat, no --cwd-- level)
+//
+// One JSONL per session: a `type:"session"` header, then `type:"message"`
+// records. A model call's usage lives on `meta.usage`:
+//   { inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens,
+//     reasoningTokens, totalTokens, modelId, providerId, cost, ... }
+// That is the same pi usage contract pi/free-pi record (checked against the
+// app's own `cost.total`): `inputTokens` excludes cache reads,
+// `reasoningTokens` is a subset of `outputTokens`, and
+// `totalTokens = input + output + cacheRead + cacheWrite`. The app's `cost`
+// block is its own estimate from its model registry, so it is ignored here and
+// each row is priced through TokenTracker's normal model pricing instead.
+//
+// The transcript carries only a providerId UUID — the provider's name lives in
+// ~/.pi-desktop/pi.sqlite, which this reader deliberately does not open. Rows
+// therefore land on one `pi-desktop` source and the model id carries pricing;
+// pi CLI's `pi-<provider>` routing keeps its own namespace.
+//
+// Sub-agent turns are persisted inline in the parent transcript with
+// `meta.agentName`/`meta.parentToolCallId`. They are distinct model calls with
+// their own message ids, so they are counted once like any other turn. The
+// session header has no `cwd`, so these rows carry no project attribution.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const PI_DESKTOP_SOURCE = "pi-desktop";
+
+function resolvePiDesktopHome(env = process.env) {
+  if (env.TOKENTRACKER_PI_DESKTOP_HOME) {
+    return expandHomePath(env.TOKENTRACKER_PI_DESKTOP_HOME.trim(), env);
+  }
+  const home = env.HOME || require("node:os").homedir();
+  if (process.platform === "win32") {
+    return pickWin32ProviderPath({
+      env,
+      nativeValue: path.join(home, ".pi-desktop"),
+      wslProviderDir: ".pi-desktop",
+    });
+  }
+  return path.join(home, ".pi-desktop");
+}
+
+function resolvePiDesktopSessionsDir(env = process.env) {
+  const piDesktopHome = resolvePiDesktopHome(env);
+  return piDesktopHome ? path.join(piDesktopHome, "sessions") : null;
+}
+
+function resolvePiDesktopSessionFiles(env = process.env) {
+  const sessionsDir = resolvePiDesktopSessionsDir(env);
+  if (!sessionsDir || !fssync.existsSync(sessionsDir)) return [];
+  const files = [];
+  // Flat today; walk subdirectories too so a future per-project layout is not
+  // silently skipped. `.jsonl.layout` sidecars are not transcripts.
+  const walk = (dir) => {
+    let entries;
+    try { entries = fssync.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.isFile() && entry.name.endsWith(".jsonl")) files.push(full);
+    }
+  };
+  walk(sessionsDir);
+  files.sort((a, b) => a.localeCompare(b));
+  return files;
+}
+
+// Maps one PI-Desktop JSONL line onto the pi message envelope the shared
+// scanner expects: { id, timestamp, message: { role, model, timestamp, usage } }.
+function readPiDesktopEntry(entry) {
+  if (!entry || entry.type !== "message") return null;
+  if (entry.role !== "assistant" || !entry.meta || typeof entry.meta !== "object") return null;
+  const usage = entry.meta.usage;
+  if (!usage || typeof usage !== "object") return null;
+  return {
+    id: typeof entry.id === "string" && entry.id ? entry.id : null,
+    timestamp: entry.createdAt,
+    message: {
+      role: "assistant",
+      model:
+        (typeof usage.modelId === "string" && usage.modelId
+          ? usage.modelId
+          : typeof entry.meta.modelId === "string"
+            ? entry.meta.modelId
+            : null),
+      timestamp: entry.createdAt,
+      usage: {
+        input: usage.inputTokens,
+        output: usage.outputTokens,
+        cacheRead: usage.cacheReadTokens,
+        cacheWrite: usage.cacheWriteTokens,
+        reasoningTokens: usage.reasoningTokens,
+        totalTokens: usage.totalTokens,
+      },
+    },
+  };
+}
+
+async function parsePiDesktopIncremental(options = {}) {
+  return parsePiLikeIncremental({
+    ...options,
+    // Own cursor namespace: never shares seenIds/offsets with pi or free-pi.
+    stateKey: "piDesktop",
+    resolveSessionFiles: resolvePiDesktopSessionFiles,
+    resolveDefaultModel: () => `${PI_DESKTOP_SOURCE}-unknown`,
+    sourceForProvider: () => PI_DESKTOP_SOURCE,
+    readEntry: readPiDesktopEntry,
+  });
+}
+
 // Pi is a router: the same session can send turns to Anthropic, GitHub
 // Copilot, or another backend. Keep provider names in the queue source so
 // those turns cannot collapse into one bucket (or inherit the wrong pricing).
@@ -30328,6 +30441,11 @@ module.exports = {
   resolveFreePiInstalls,
   freePiAgentDirCollision,
   parseFreePiIncremental,
+  PI_DESKTOP_SOURCE,
+  resolvePiDesktopHome,
+  resolvePiDesktopSessionsDir,
+  resolvePiDesktopSessionFiles,
+  parsePiDesktopIncremental,
   resolveMinimaxCodeHome,
   resolveMinimaxCodeSessionsDir,
   resolveMinimaxCodeSessionFiles,

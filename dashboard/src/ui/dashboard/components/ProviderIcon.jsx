@@ -422,6 +422,9 @@ const PROVIDER_ICON_MAP = {
   "PI-ANTHROPIC": PiIcon,
   "PI-GITHUB-COPILOT": PiIcon,
   "PI-COPILOT": PiIcon,
+  // PI-Desktop is the pi harness's desktop app; its sessions are attributed to
+  // the `pi-desktop` source (see parsePiDesktopIncremental in rollout.js).
+  "PI-DESKTOP": PiIcon,
   // free-pi-cli runs the same pi agent harness under its own source label.
   "FREE-PI": PiIcon,
   ROOCODE: RoocodeIcon,

@@ -75,6 +75,7 @@ const {
   resolvePiAgentDir,
   piAgentDirCollidesWithOmp,
   resolveFreePiInstalls,
+  resolvePiDesktopSessionsDir,
   resolvePrimeAgentDir,
   resolveDeepaiCodeSessionsDir,
   resolveMinimaxCodeSessionsDir,
@@ -883,6 +884,15 @@ async function applyIntegrationSetup({
     const primeAgentDir = resolvePrimeAgentDir(process.env);
     if (primeAgentDir && fssync.existsSync(path.join(primeAgentDir, "sessions"))) {
       summary.push({ label: "Prime Agent", status: "detected", detail: "Passive usage reader (no hook needed)" });
+    }
+  }
+
+  // PI-Desktop: passive reader of ~/.pi-desktop/sessions/*.jsonl — no hook
+  // installation needed.
+  {
+    const piDesktopSessionsDir = resolvePiDesktopSessionsDir(process.env);
+    if (piDesktopSessionsDir && fssync.existsSync(piDesktopSessionsDir)) {
+      summary.push({ label: "PI-Desktop", status: "detected", detail: "Passive session reader (no hook needed)" });
     }
   }
 

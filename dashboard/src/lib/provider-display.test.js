@@ -61,6 +61,11 @@ describe("formatProviderDisplayName", () => {
     expect(formatProviderDisplayName("pi")).toBe("Pi");
   });
 
+  it("names the PI-Desktop harness apart from pi's routed backends", () => {
+    expect(formatProviderDisplayName("pi-desktop")).toBe("Pi · Desktop");
+    expect(formatProviderDisplayName("PI-DESKTOP")).toBe("Pi · Desktop");
+  });
+
   it("gives Prime Agent routed providers distinct readable names", () => {
     expect(formatProviderDisplayName("prime-agent")).toBe("Prime Agent");
     expect(formatProviderDisplayName("prime-agent-anthropic")).toBe("Prime Agent · Anthropic");

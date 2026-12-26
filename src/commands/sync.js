@@ -118,6 +118,8 @@ const {
   resolveFreePiSessionFiles,
   resolveFreePiInstalls,
   parseFreePiIncremental,
+  resolvePiDesktopSessionFiles,
+  parsePiDesktopIncremental,
   resolveMinimaxCodeSessionFiles,
   parseMinimaxCodeIncremental,
   resolveCraftSessionFiles,
@@ -429,6 +431,7 @@ const AUTO_SYNC_SOURCES = new Set([
   "openclaw",
   "opensquilla",
   "pi",
+  "pi-desktop",
   "qoder",
   "qoder-cn",
   "reasonix",
@@ -3415,6 +3418,38 @@ async function cmdSync(argv, context = {}) {
       }
     }
 
+    // ── PI-Desktop — passive reader for ~/.pi-desktop/sessions/*.jsonl ──
+    // PI-Desktop persists its own transcript format (usage on message.meta.usage)
+    // and never writes pi's agent dir, so without this reader the desktop app's
+    // turns reach neither the queue nor the dashboard.
+    let piDesktopResult = { recordsProcessed: 0, eventsAggregated: 0, bucketsQueued: 0, projectBucketsQueued: 0 };
+    const piDesktopFiles = sourceAllowed("pi-desktop")
+      ? resolvePiDesktopSessionFiles(process.env)
+      : [];
+    if (piDesktopFiles.length > 0) {
+      if (progress?.enabled) {
+        progress.start(`Parsing PI-Desktop ${renderBar(0)} | buckets 0`);
+      }
+      try {
+        piDesktopResult = await parsePiDesktopIncremental({
+          sessionFiles: piDesktopFiles,
+          cursors,
+          queuePath,
+          projectQueuePath,
+          env: process.env,
+          onProgress: (p) => {
+            if (!progress?.enabled) return;
+            const pct = p.total > 0 ? p.index / p.total : 1;
+            progress.update(
+              `Parsing PI-Desktop ${renderBar(pct)} ${formatNumber(p.index)}/${formatNumber(p.total)} files | buckets ${formatNumber(p.bucketsQueued)}`,
+            );
+          },
+        });
+      } catch (err) {
+        warnProviderParseFailure("PI-Desktop", err, opts);
+      }
+    }
+
     // ── DeepAI Code — passive reader for the pi-style sessions it embeds
     // (~/.deepai-code/userdata/deepai/pi/*/sessions/**/*.jsonl) ──
     let deepaiResult = { recordsProcessed: 0, eventsAggregated: 0, bucketsQueued: 0, projectBucketsQueued: 0 };
@@ -4127,6 +4162,7 @@ async function cmdSync(argv, context = {}) {
       omoResult.recordsProcessed +
       piResult.recordsProcessed +
       freePiResult.recordsProcessed +
+      piDesktopResult.recordsProcessed +
       primeAgentResult.recordsProcessed +
       deepaiResult.recordsProcessed +
       minimaxCodeResult.recordsProcessed +
@@ -4180,6 +4216,7 @@ async function cmdSync(argv, context = {}) {
       omoResult.bucketsQueued +
       piResult.bucketsQueued +
       freePiResult.bucketsQueued +
+      piDesktopResult.bucketsQueued +
       primeAgentResult.bucketsQueued +
       deepaiResult.bucketsQueued +
       minimaxCodeResult.bucketsQueued +
@@ -4223,6 +4260,7 @@ async function cmdSync(argv, context = {}) {
       !(commandCodeResult.projectBucketsQueued > 0) &&
       !(deepaiResult.projectBucketsQueued > 0) &&
       !(freePiResult.projectBucketsQueued > 0) &&
+      !(piDesktopResult.projectBucketsQueued > 0) &&
       !commandCodeResult.schemaMigrated &&
       !codexColdAuditDue &&
       !codexFallbackRetryRan &&

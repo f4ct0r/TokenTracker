@@ -76,6 +76,8 @@ const {
   resolveDeepaiCodeSessionFiles,
   resolveFreePiSessionFiles,
   resolveFreePiInstalls,
+  resolvePiDesktopSessionsDir,
+  resolvePiDesktopSessionFiles,
   resolveCraftSessionFiles,
   resolveCraftConfigDir,
   resolveDoubaoSessionDiscovery,
@@ -585,6 +587,11 @@ async function cmdStatus(argv = []) {
   const primeAgentDir = resolvePrimeAgentDir(process.env);
   const primeAgentInstalled = Boolean(primeAgentDir) && fssync.existsSync(path.join(primeAgentDir, "sessions"));
   const primeAgentFiles = primeAgentInstalled ? resolvePrimeAgentSessionFiles(process.env) : [];
+
+  // PI-Desktop — passive scan of its own flat session store.
+  const piDesktopSessionsDir = resolvePiDesktopSessionsDir(process.env);
+  const piDesktopInstalled = Boolean(piDesktopSessionsDir) && fssync.existsSync(piDesktopSessionsDir);
+  const piDesktopFiles = piDesktopInstalled ? resolvePiDesktopSessionFiles(process.env) : [];
 
   // DeepAI Code — passive scan of the pi-style sessions it embeds.
   const deepaiCodeSessionsDir = resolveDeepaiCodeSessionsDir(process.env);
@@ -1260,6 +1267,9 @@ async function cmdStatus(argv = []) {
         free_pi: freePiInstalled
           ? { installed: true, files: freePiFiles.length }
           : { installed: false, ...(freePiCollidesWith ? { collides_with: freePiCollidesWith } : {}) },
+        pi_desktop: piDesktopInstalled
+          ? { installed: true, files: piDesktopFiles.length }
+          : { installed: false },
         prime_agent: primeAgentInstalled
           ? { installed: true, files: primeAgentFiles.length }
           : { installed: false },
@@ -1508,6 +1518,9 @@ async function cmdStatus(argv = []) {
           : null,
       primeAgentInstalled
         ? `- Prime Agent: passive reader (${primeAgentFiles.length} session jsonl file${primeAgentFiles.length !== 1 ? "s" : ""} found)`
+        : null,
+      piDesktopInstalled
+        ? `- PI-Desktop: passive reader (${piDesktopFiles.length} session jsonl file${piDesktopFiles.length !== 1 ? "s" : ""} found)`
         : null,
       deepaiCodeInstalled
         ? `- DeepAI Code: passive reader (${deepaiCodeFiles.length} session jsonl file${deepaiCodeFiles.length !== 1 ? "s" : ""} found)`
