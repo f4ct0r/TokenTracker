@@ -646,6 +646,14 @@ struct UsageLimitsView: View {
         var s: [LimitWindowSpec] = []
         if let w = c.primaryWindow { s.append(makeSpec("5h", w.usedPercent, windowSeconds: 5 * 3600, iso: w.resetAt)) }
         if let w = c.secondaryWindow { s.append(makeSpec("Weekly", w.usedPercent, windowSeconds: 7 * 86400, iso: w.resetAt)) }
+        // The monthly plan pool is derived server-side from the plan allowance and
+        // `credits.monthlyCredits`, so it carries the plan's used/total/remaining
+        // credit detail and its `currentPeriodEnd` reset.
+        if let w = c.tertiaryWindow {
+            var spec = makeSpec("Monthly", w.usedPercent, iso: w.resetAt)
+            spec.creditsDetail = w.creditsDetail
+            s.append(spec)
+        }
         return s
     }
 

@@ -676,6 +676,8 @@ final class StatusBarController: NSObject {
                 return genericLimitValue(id: id, metric: metric, configured: viewModel.usageLimits?.commandCode?.configured, error: viewModel.usageLimits?.commandCode?.error, window: viewModel.usageLimits?.commandCode?.primaryWindow)
             case .commandCodeWeekly:
                 return genericLimitValue(id: id, metric: metric, configured: viewModel.usageLimits?.commandCode?.configured, error: viewModel.usageLimits?.commandCode?.error, window: viewModel.usageLimits?.commandCode?.secondaryWindow)
+            case .commandCodeMonthly:
+                return genericLimitValue(id: id, metric: metric, configured: viewModel.usageLimits?.commandCode?.configured, error: viewModel.usageLimits?.commandCode?.error, window: viewModel.usageLimits?.commandCode?.tertiaryWindow)
             case .qoderQuota:
                 return genericLimitValue(id: id, metric: metric, configured: viewModel.usageLimits?.qoder?.configured, error: viewModel.usageLimits?.qoder?.error, window: viewModel.usageLimits?.qoder?.primaryWindow)
             case .qoderUltimate:

@@ -117,6 +117,8 @@ extension UsageLimitsResponse {
             return guarded(commandCode?.configured, commandCode?.error, commandCode?.primaryWindow?.usedPercent)
         case .commandCodeWeekly:
             return guarded(commandCode?.configured, commandCode?.error, commandCode?.secondaryWindow?.usedPercent)
+        case .commandCodeMonthly:
+            return guarded(commandCode?.configured, commandCode?.error, commandCode?.tertiaryWindow?.usedPercent)
         case .qoderQuota:
             return guarded(qoder?.configured, qoder?.error, qoder?.primaryWindow?.usedPercent)
         case .qoderUltimate:
@@ -684,7 +686,10 @@ struct OpencodeGoLimits: Codable, Equatable {
 
 /// Command Code (commandcode.ai): subscription windows (5h + weekly rolling
 /// caps over included monthly credits) read from the CLI's own alpha endpoints
-/// by the local server. Mirror of OpencodeGoLimits minus the monthly window.
+/// by the local server. The billing API has no monthly window, so the local
+/// server derives the plan-month pool from the CLI's plan table plus
+/// `credits.monthlyCredits` and periods it from `currentPeriodEnd`; it is only
+/// present for an active subscription on a known plan.
 struct CommandCodeLimits: Codable, Equatable {
     let configured: Bool
     let error: String?
@@ -692,6 +697,7 @@ struct CommandCodeLimits: Codable, Equatable {
     let subscriptionStatus: String?
     let primaryWindow: GenericLimitWindow?
     let secondaryWindow: GenericLimitWindow?
+    let tertiaryWindow: GenericLimitWindow?
     let cachedAt: String?
     let stale: Bool?
     let authActionRequired: String?
@@ -702,6 +708,7 @@ struct CommandCodeLimits: Codable, Equatable {
         case subscriptionStatus = "subscription_status"
         case primaryWindow = "primary_window"
         case secondaryWindow = "secondary_window"
+        case tertiaryWindow = "tertiary_window"
         case cachedAt = "cached_at"
         case authActionRequired = "auth_action_required"
     }

@@ -39,6 +39,7 @@ enum MenuBarDisplayMetric: String, CaseIterable {
     case opencodeGoMonthly
     case commandCode5h
     case commandCodeWeekly
+    case commandCodeMonthly
     case qoderQuota
     case qoderUltimate
     case devinDaily
@@ -86,6 +87,7 @@ enum MenuBarDisplayMetric: String, CaseIterable {
         case .opencodeGoMonthly: return "OG Mo"
         case .commandCode5h: return "CC 5h"
         case .commandCodeWeekly: return "CC Wk"
+        case .commandCodeMonthly: return "CC Mo"
         case .qoderQuota: return "Qd Cred"
         case .qoderUltimate: return "Qd Ult"
         case .devinDaily: return "Dv Day"
@@ -133,6 +135,7 @@ enum MenuBarDisplayMetric: String, CaseIterable {
         case .opencodeGoMonthly: return "OpenCode Go Monthly Limit"
         case .commandCode5h: return "Command Code 5h Limit"
         case .commandCodeWeekly: return "Command Code Weekly Limit"
+        case .commandCodeMonthly: return "Command Code Monthly Limit"
         case .qoderQuota: return "Qoder Credits Limit"
         case .qoderUltimate: return "Qoder Ultimate Free Calls"
         case .devinDaily: return "Devin Daily Limit"
@@ -156,7 +159,7 @@ enum MenuBarDisplayMetric: String, CaseIterable {
              .antigravityClaudeWeekly, .antigravityClaude5h, .antigravityGeminiWeekly, .antigravityGemini5h,
              .zcodeGlm52, .zcodeGlm5Turbo,
              .opencodeGo5h, .opencodeGoWeekly, .opencodeGoMonthly,
-             .commandCode5h, .commandCodeWeekly,
+             .commandCode5h, .commandCodeWeekly, .commandCodeMonthly,
              .qoderQuota, .qoderUltimate,
              .devinDaily, .devinWeekly:
             return "limits"
@@ -181,7 +184,7 @@ enum MenuBarDisplayMetric: String, CaseIterable {
         case .antigravityClaudeWeekly, .antigravityClaude5h, .antigravityGeminiWeekly, .antigravityGemini5h: return "antigravity"
         case .zcodeGlm52, .zcodeGlm5Turbo: return "zcode"
         case .opencodeGo5h, .opencodeGoWeekly, .opencodeGoMonthly: return "opencodeGo"
-        case .commandCode5h, .commandCodeWeekly: return "commandCode"
+        case .commandCode5h, .commandCodeWeekly, .commandCodeMonthly: return "commandCode"
         case .qoderQuota, .qoderUltimate: return "qoder"
         case .devinDaily, .devinWeekly: return "devin"
         }
@@ -257,6 +260,7 @@ private extension UsageLimitsResponse {
         case .opencodeGoMonthly: return opencodeGo?.tertiaryWindow != nil
         case .commandCode5h: return commandCode?.primaryWindow != nil
         case .commandCodeWeekly: return commandCode?.secondaryWindow != nil
+        case .commandCodeMonthly: return commandCode?.tertiaryWindow != nil
         case .qoderQuota: return qoder?.primaryWindow != nil
         case .qoderUltimate: return qoder?.secondaryWindow != nil
         case .devinDaily: return devin?.primaryWindow != nil
@@ -369,7 +373,7 @@ enum MenuBarDisplayPreferences {
                  .antigravityGeminiWeekly, .antigravityGemini5h,
                  .zcodeGlm52, .zcodeGlm5Turbo,
                  .opencodeGo5h, .opencodeGoWeekly, .opencodeGoMonthly,
-                 .commandCode5h, .commandCodeWeekly,
+                 .commandCode5h, .commandCodeWeekly, .commandCodeMonthly,
                  .qoderQuota, .qoderUltimate,
                  .devinDaily, .devinWeekly:
                 break

@@ -290,6 +290,7 @@ extension UsageLimitsResponse {
             addGeneric("commandCode", commandCode.configured, commandCode.error, [
                 ("primary", "5h", commandCode.primaryWindow),
                 ("secondary", "Weekly", commandCode.secondaryWindow),
+                ("tertiary", "Monthly", commandCode.tertiaryWindow),
             ])
         }
         if let openkodo {

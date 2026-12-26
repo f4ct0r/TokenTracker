@@ -474,6 +474,11 @@ enum WidgetSnapshotWriter {
                                          fraction: w.usedPercent / 100.0,
                                          resetsAt: parseISO(w.resetAt)))
             }
+            if let w = commandCode.tertiaryWindow {
+                out.append(LimitProvider(source: "commandCode", label: "Command Code · Monthly",
+                                         fraction: w.usedPercent / 100.0,
+                                         resetsAt: parseISO(w.resetAt)))
+            }
         }
 
         // OpenKodo

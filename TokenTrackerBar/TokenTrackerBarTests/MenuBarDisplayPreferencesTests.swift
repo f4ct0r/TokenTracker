@@ -197,6 +197,42 @@ final class MenuBarDisplayPreferencesTests: XCTestCase {
         }
     }
 
+    /// The Command Code GOAT plan reports a server-derived monthly credit pool;
+    /// its menu-bar slot must be offered only while that window is present.
+    func testCommandCodeMonthlyMetricAppearsOnlyWithMonthlyWindow() throws {
+        let monthlyLimits = try decodeResponse(overrides: [
+            "commandCode": [
+                "configured": true,
+                "plan_label": "GOAT",
+                "primary_window": ["used_percent": 15, "reset_at": "2026-07-22T05:00:00Z"],
+                "secondary_window": ["used_percent": 25, "reset_at": "2026-07-29T00:00:00Z"],
+                "tertiary_window": [
+                    "used_percent": 35,
+                    "reset_at": "2026-08-22T00:00:00Z",
+                    "used_credits": 24.5,
+                    "limit_credits": 70,
+                    "remaining_credits": 45.5,
+                    "unit": "credits",
+                ],
+            ],
+        ])
+        let withMonthly = MenuBarDisplayPreferences.availableItemIDs(for: monthlyLimits)
+        XCTAssertTrue(withMonthly.contains(MenuBarDisplayMetric.commandCodeMonthly.rawValue))
+        XCTAssertTrue(withMonthly.contains(MenuBarDisplayMetric.commandCode5h.rawValue))
+        XCTAssertEqual(monthlyLimits.utilizationPercent(for: .commandCodeMonthly), 35)
+
+        let rollingOnly = try decodeResponse(overrides: [
+            "commandCode": [
+                "configured": true,
+                "primary_window": ["used_percent": 15, "reset_at": "2026-07-22T05:00:00Z"],
+                "secondary_window": ["used_percent": 25, "reset_at": "2026-07-29T00:00:00Z"],
+            ],
+        ])
+        let withoutMonthly = MenuBarDisplayPreferences.availableItemIDs(for: rollingOnly)
+        XCTAssertFalse(withoutMonthly.contains(MenuBarDisplayMetric.commandCodeMonthly.rawValue))
+        XCTAssertNil(rollingOnly.utilizationPercent(for: .commandCodeMonthly))
+    }
+
     func testDefaultMetricsNeedOnlyTodaySummary() {
         XCTAssertEqual(
             MenuBarDisplayPreferences.summarySelection(for: MenuBarDisplayPreferences.defaultIDs),

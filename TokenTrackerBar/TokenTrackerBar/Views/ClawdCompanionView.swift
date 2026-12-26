@@ -1638,7 +1638,7 @@ struct ClawdCompanionView: View {
         }
         if let commandCode = limits.commandCode {
             generic("commandCode", configured: commandCode.configured, error: commandCode.error, windows: [
-                ("5h", commandCode.primaryWindow), ("Weekly", commandCode.secondaryWindow)
+                ("5h", commandCode.primaryWindow), ("Weekly", commandCode.secondaryWindow), ("Month", commandCode.tertiaryWindow)
             ])
         }
         if let openkodo = limits.openkodo {
