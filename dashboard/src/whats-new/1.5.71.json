@@ -1,0 +1,25 @@
+{
+  "version": "1.5.71",
+  "items": [
+    {
+      "type": "fix",
+      "en": "On macOS, Command Code plans now show their monthly credit window — usage, reset time and remaining credits — in the menu bar and the Limits popover.",
+      "zh": "macOS 上 Command Code 订阅现在会在菜单栏和限额面板中显示月度额度：用量、重置时间与剩余额度。",
+      "zh-TW": "macOS 上 Command Code 訂閱現在會在選單列與額度面板中顯示月度額度：用量、重置時間與剩餘額度。",
+      "ja": "macOS で Command Code のプランに月次クレジット枠（使用量・リセット時刻・残りクレジット）がメニューバーと上限ポップオーバーに表示されるようになりました。",
+      "ko": "macOS에서 Command Code 플랜의 월간 크레딧 한도(사용량, 재설정 시각, 남은 크레딧)가 메뉴 막대와 한도 팝오버에 표시됩니다.",
+      "de": "Unter macOS zeigen Command-Code-Tarife jetzt ihr monatliches Guthabenfenster – Nutzung, Rücksetzzeit und verbleibende Credits – in der Menüleiste und im Limits-Popover.",
+      "fr": "Sous macOS, les forfaits Command Code affichent désormais leur fenêtre mensuelle de crédits — utilisation, heure de réinitialisation et crédits restants — dans la barre des menus et la fenêtre Limites."
+    },
+    {
+      "type": "new",
+      "en": "PI-Desktop sessions are now tracked, so the tokens and cost of the Command Code models you run inside the app show up on your dashboard.",
+      "zh": "现在支持统计 PI-Desktop 会话，你在 App 里使用的 Command Code 模型的 token 与费用会显示在仪表盘上。",
+      "zh-TW": "現在支援統計 PI-Desktop 工作階段，你在 App 裡使用的 Command Code 模型的 token 與費用會顯示在儀表板上。",
+      "ja": "PI-Desktop のセッションを集計するようになり、アプリ内で使った Command Code モデルのトークンとコストがダッシュボードに表示されます。",
+      "ko": "PI-Desktop 세션을 수집하므로 앱 안에서 사용한 Command Code 모델의 토큰과 비용이 대시보드에 표시됩니다.",
+      "de": "PI-Desktop-Sitzungen werden jetzt erfasst, daher erscheinen Tokens und Kosten der in der App genutzten Command-Code-Modelle im Dashboard.",
+      "fr": "Les sessions PI-Desktop sont désormais suivies : les jetons et le coût des modèles Command Code utilisés dans l’application s’affichent sur votre tableau de bord."
+    }
+  ]
+}
