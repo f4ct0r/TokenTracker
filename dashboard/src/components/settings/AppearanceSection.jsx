@@ -10,8 +10,7 @@ import { CURRENCY_USD, getSupportedCurrencies } from "../../lib/currency";
 import { copy } from "../../lib/copy";
 import { OVERVIEW_PERIODS } from "../../lib/overview-period-pref.js";
 import { Select } from "../../ui/components";
-import { SectionCard, SegmentedControl, SettingsRow, ToggleSwitch } from "./Controls.jsx";
-import { useAppearance } from "../../ui/foundation/AppearanceProvider.jsx";
+import { SectionCard, SegmentedControl, SettingsRow } from "./Controls.jsx";
 import { TOKEN_FORMAT_MODES, TOKEN_GROUPINGS, TOKEN_UNIT_SYSTEMS } from "../../lib/token-format.js";
 
 function buildThemeOptions() {
@@ -120,7 +119,6 @@ function CurrencyHint({ currency, rate, rateSource, rateFetchedAt }) {
 }
 
 export function AppearanceSection() {
-  const controls = useAppearance();
   const { theme, setTheme } = useTheme();
   const { locale, setLocale } = useLocale();
   const { currency, rate, rateSource, rateFetchedAt, setCurrency } = useCurrency();
@@ -141,19 +139,6 @@ export function AppearanceSection() {
         hint={copy("settings.appearance.theme.hint")}
         control={<SegmentedControl ariaLabel={copy("settings.appearance.theme.label")} options={buildThemeOptions()} value={theme} onChange={setTheme} />}
       />
-      {controls && (
-        <SettingsRow
-          label={copy("settings.appearance.glass.label")}
-          hint={copy("settings.appearance.glass.hint")}
-          control={
-            <ToggleSwitch
-              checked={controls.appearance === "glass"}
-              onChange={() => controls.setAppearance(controls.appearance === "glass" ? "classic" : "glass")}
-              ariaLabel={copy("settings.appearance.glass.label")}
-            />
-          }
-        />
-      )}
       <SettingsRow
         label={copy("settings.appearance.overview_period.label")}
         hint={copy("settings.appearance.overview_period.hint")}

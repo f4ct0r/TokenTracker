@@ -938,11 +938,9 @@ final class StatusBarController: NSObject {
         let rootView = DashboardView(viewModel: viewModel, serverManager: serverManager)
             .frame(width: 480, height: Self.popoverHeight)
 
-        // macOS 26+: keep the SwiftUI content transparent (see `PopoverSurfaceBackground`) so the
-        // system `NSPopover` chrome's automatic Liquid Glass (`NSGlassEffectView`, verified in the
-        // popover's view tree) shows through. Do NOT mount a glass/material backdrop in the content
-        // layer — HIG reserves Liquid Glass for the control/navigation layer, and a content-layer
-        // fill here only covers the real glass. Older systems keep classic `.regularMaterial`.
+        // The popover content paints its own frosted SwiftUI material on every
+        // macOS version (see `PopoverSurfaceBackground`), covering the system
+        // popover chrome's Liquid Glass rather than relying on it.
         popover.contentViewController = NSHostingController(rootView: rootView)
         popover.behavior = .transient
 
@@ -1052,15 +1050,12 @@ final class StatusBarController: NSObject {
             window.orderFrontRegardless()
             window.makeKey()
 
-            // Tahoe renders the automatic NSPopover Liquid Glass subdued while the
-            // owning app is inactive, so the full material needs app activation.
-            // Activating in the same runloop pass as popover.show() can switch the
-            // app's Space/window association mid-anchor and strand the popover on
-            // another display (#481), so defer activation until the popover has
-            // anchored, gate it on no other window being able to steal key focus,
-            // then realign the popover with its anchor if activation displaced it.
-            // Older systems use the classic material and stay non-activating
-            // unless the popover missed the active Space.
+            // The popover content paints its own frosted material on every macOS
+            // version, so it stays non-activating unless it missed the active
+            // Space. Activating in the same runloop pass as popover.show() can
+            // switch the app's Space/window association mid-anchor and strand the
+            // popover on another display (#481), so keep it inside this deferred
+            // block.
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.popover.isShown else { return }
                 // Check the popover window itself, not the anchor: the anchor
@@ -1068,15 +1063,7 @@ final class StatusBarController: NSObject {
                 // Space even when the popover window stayed pinned to another
                 // desktop (#506).
                 let popoverAdmitted = self.popover.contentViewController?.view.window?.isOnActiveSpace ?? true
-                if popoverAdmitted {
-                    if #available(macOS 26, *) {
-                        guard self.canActivateForPopoverGlass() else { return }
-                        NSApp.activate(ignoringOtherApps: true)
-                        DispatchQueue.main.async { [weak self] in
-                            self?.realignPopoverWithAnchorIfDisplaced()
-                        }
-                    }
-                } else {
+                if !popoverAdmitted {
                     // The popover is shown but not admitted onto the active
                     // Space — either that Space is another app's full-screen
                     // Space (admits no window of an inactive app), or the
@@ -1137,31 +1124,6 @@ final class StatusBarController: NSObject {
         guard !popoverReshowAttempted else { return }
         popoverReshowAttempted = true
         togglePopover()
-    }
-
-    // Activation hands key focus to the app's regular windows. When one of them
-    // (typically the Dashboard) is visible on another screen or Space, activating
-    // steals key from the popover and dismisses the transient popover outright, or
-    // drags it across displays (#481). Only report it safe to activate when every
-    // key-capable visible window already lives on the anchor's screen and Space —
-    // otherwise keep Tahoe's subdued glass and the guaranteed correct placement.
-    private func canActivateForPopoverGlass() -> Bool {
-        // Custom anchor when present; otherwise the status-item button window
-        // (direct-button positioning path for issue #866).
-        guard let anchorScreen = popoverAnchorWindow?.screen
-            ?? statusItem.button?.window?.screen else { return false }
-        let popoverWindow = popover.contentViewController?.view.window
-        for window in NSApp.windows {
-            guard window.isVisible,
-                  window.canBecomeKey,
-                  !(window is NSPanel),
-                  window !== popoverAnchorWindow,
-                  window !== popoverWindow else { continue }
-            if window.screen !== anchorScreen || !window.isOnActiveSpace {
-                return false
-            }
-        }
-        return true
     }
 
     // App-wide activation can still yank the reused _NSPopoverWindow onto another

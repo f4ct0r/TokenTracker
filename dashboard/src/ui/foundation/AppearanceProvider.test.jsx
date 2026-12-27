@@ -1,38 +1,17 @@
 import React from "react";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { observeGlassCanvas } from "./glass-health.js";
-import { AppearanceProvider, APPEARANCE_KEY, GlassScope, useAppearance, useGlass } from "./AppearanceProvider.jsx";
-
-vi.mock("./glass-kit.js", () => ({ GlassButton: () => null, warmGlassShaders: async () => {} }));
+import { AppearanceProvider, GlassScope, useAppearance, useGlass } from "./AppearanceProvider.jsx";
 
 function Probe() {
-  const { appearance, setAppearance } = useAppearance();
+  const { appearance } = useAppearance();
   const kit = useGlass();
-  return (
-    <button
-      type="button"
-      data-kit={Boolean(kit)}
-      aria-pressed={appearance === "glass"}
-      onClick={() => setAppearance(appearance === "classic" ? "glass" : "classic")}
-    />
-  );
+  return <output data-testid="probe">{`${appearance}:${kit ? "kit" : "plain"}`}</output>;
 }
-
-const button = () => screen.getByRole("button");
-function mount() {
-  return render(<AppearanceProvider><Probe /></AppearanceProvider>);
-}
-const expectAppearance = (name) => waitFor(() => {
-  expect(document.documentElement.dataset.appearance).toBe(name);
-  expect(button()).toHaveAttribute("data-kit", String(name === "glass"));
-});
 
 beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
-  vi.stubGlobal("ResizeObserver", class {});
-  vi.stubGlobal("IntersectionObserver", class {});
 });
 
 afterEach(() => {
@@ -42,144 +21,28 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe("appearance preference", () => {
-  it("starts classic, switches to glass immediately and respects classic on reload", async () => {
-    const view = mount();
-    await expectAppearance("classic");
-    expect(localStorage.getItem(APPEARANCE_KEY)).toBeNull();
-    fireEvent.click(button());
-    await expectAppearance("glass");
-    expect(localStorage.getItem(APPEARANCE_KEY)).toBe("glass");
-    view.unmount();
-    mount();
-    await expectAppearance("glass");
-    fireEvent.click(button());
-    await expectAppearance("classic");
-    expect(localStorage.getItem(APPEARANCE_KEY)).toBe("classic");
-  });
-
-  it("does not replace a focused field when the glass chunk arrives mid-edit", async () => {
-    localStorage.setItem(APPEARANCE_KEY, "glass");
+describe("single frosted appearance style", () => {
+  it("always exposes classic and marks the document for the plain/classic stylesheet", () => {
+    // A legacy Liquid Glass preference from an earlier build must not revive it.
+    localStorage.setItem("tokentracker-appearance", "glass");
     render(
       <AppearanceProvider>
         <Probe />
-        <input autoFocus defaultValue="搜索" />
-        <input />
       </AppearanceProvider>,
     );
-    const [first, second] = screen.getAllByRole("textbox");
-    first.setSelectionRange(1, 2);
-    await act(async () => { await import("./glass-kit.js"); });
-    expect(first).toHaveFocus();
-    expect(first.selectionStart).toBe(1);
-    expect(button()).toHaveAttribute("data-kit", "false");
-    second.focus();
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
-    expect(second).toHaveFocus();
-    expect(button()).toHaveAttribute("data-kit", "false");
-    second.blur();
-    await expectAppearance("glass");
+    expect(screen.getByTestId("probe")).toHaveTextContent("classic:plain");
+    expect(document.documentElement.dataset.appearance).toBe("classic");
+    expect(localStorage.getItem("tokentracker-appearance")).toBe("glass");
   });
 
-  it("handles changes from another window and resetting storage", async () => {
-    localStorage.setItem(APPEARANCE_KEY, "unexpected");
-    mount();
-    await expectAppearance("classic");
-    act(() => window.dispatchEvent(new StorageEvent("storage", { key: APPEARANCE_KEY, newValue: "glass" })));
-    await expectAppearance("glass");
-    act(() => window.dispatchEvent(new StorageEvent("storage", { key: null })));
-    await expectAppearance("classic");
-  });
-
-  it("retries a discarded surface engine only when glass is explicitly re-enabled", async () => {
-    localStorage.setItem(APPEARANCE_KEY, "glass");
-    mount();
-    await expectAppearance("glass");
-    const canvas = document.createElement("canvas");
-    observeGlassCanvas(canvas, "surface");
-    try {
-      act(() => canvas.dispatchEvent(new Event("webglcontextlost")));
-      await expectAppearance("classic");
-      // The explicit opt-in stays stored while the lost surface falls back to classic controls.
-      expect(localStorage.getItem(APPEARANCE_KEY)).toBe("glass");
-      fireEvent.click(button());
-      await expectAppearance("classic");
-      fireEvent.click(button());
-      await expectAppearance("glass");
-    } finally {
-      act(() => canvas.dispatchEvent(new Event("webglcontextrestored")));
-    }
-  });
-
-  it("works in memory if access to persistent storage is blocked", async () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error(); });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error(); });
-    mount();
-    await expectAppearance("classic");
-    fireEvent.click(button());
-    await expectAppearance("glass");
-  });
-
-  it("keeps working with the original controls when observers are unavailable", () => {
-    vi.stubGlobal("ResizeObserver", undefined);
-    localStorage.setItem(APPEARANCE_KEY, "glass");
-    mount();
-    expect(button()).toHaveAttribute("data-kit", "false");
-    expect(localStorage.getItem(APPEARANCE_KEY)).toBe("glass");
-  });
-
-  it("does not mount a renderer for hidden settings panels", async () => {
-    localStorage.setItem(APPEARANCE_KEY, "glass");
+  it("never mounts the glass kit and renders GlassScope children directly", () => {
     render(
       <AppearanceProvider>
         <Probe />
-        <GlassScope active={false}><Probe /></GlassScope>
+        <GlassScope active={false}><span>{"panel"}</span></GlassScope>
       </AppearanceProvider>,
     );
-    const [visible, hidden] = screen.getAllByRole("button");
-    await waitFor(() => expect(visible).toHaveAttribute("data-kit", "true"));
-    expect(hidden).toHaveAttribute("data-kit", "false");
-  });
-
-  it("keeps classic controls while a capable host is slow to reply on a new port", async () => {
-    vi.useFakeTimers();
-    vi.stubGlobal("webkit", { messageHandlers: { nativeBridge: { postMessage: vi.fn() } } });
-    vi.stubGlobal("__TOKENTRACKER_NATIVE_APPEARANCE__", true);
-    try {
-      mount();
-      act(() => window.dispatchEvent(new CustomEvent("native:settings", { detail: { locale: "en" } })));
-      await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
-      expect(button()).toHaveAttribute("data-kit", "false");
-      act(() => window.dispatchEvent(new CustomEvent("native:settings", { detail: { appearance: "classic" } })));
-      expect(localStorage.getItem(APPEARANCE_KEY)).toBe("classic");
-      expect(button()).toHaveAttribute("data-kit", "false");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("falls back to classic for an older desktop host without an appearance response", async () => {
-    vi.stubGlobal("webkit", { messageHandlers: { nativeBridge: { postMessage: vi.fn() } } });
-    mount();
-    await expectAppearance("classic");
-  });
-
-  it.each(["mac", "windows"])("restores the native %s preference on a new origin without echoing it", async (platform) => {
-    const postMessage = vi.fn();
-    if (platform === "mac") {
-      vi.stubGlobal("webkit", { messageHandlers: { nativeBridge: { postMessage } } });
-    } else {
-      vi.stubGlobal("chrome", { webview: { postMessage } });
-      localStorage.setItem("tokentracker_native_app", "1");
-    }
-    mount();
-    const calls = () => postMessage.mock.calls.map(([message]) => typeof message === "string" ? JSON.parse(message) : message);
-    expect(calls()).toContainEqual({ type: "getSettings" });
-    act(() => window.dispatchEvent(new CustomEvent("native:settings", { detail: { appearance: "classic" } })));
-    await expectAppearance("classic");
-    expect(calls().filter((message) => message.type === "setSetting")).toHaveLength(0);
-    fireEvent.click(button());
-    await expectAppearance("glass");
-    expect(calls()).toContainEqual({ type: "setSetting", key: "appearance", value: "glass" });
+    expect(screen.getByTestId("probe")).toHaveTextContent("classic:plain");
+    expect(screen.getByText("panel")).toBeInTheDocument();
   });
 });

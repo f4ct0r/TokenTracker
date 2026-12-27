@@ -45,8 +45,9 @@ test("menu-bar popover keeps cached dashboard content visible during background 
   );
 });
 
-test("menu-bar popover restores Tahoe glass via deferred activation with a realign guard", () => {
+test("menu-bar popover paints a frosted material and keeps the admission fallback", () => {
   const source = readStatusBarController();
+  const dashboardView = readDashboardView();
   const toggleStart = source.indexOf("private func togglePopover()");
   const toggleEnd = source.indexOf("private func makePopoverAnchorWindow()");
   const togglePopover = source.slice(toggleStart, toggleEnd);
@@ -54,35 +55,49 @@ test("menu-bar popover restores Tahoe glass via deferred activation with a reali
   const didCloseEnd = source.indexOf("// MARK: - Click Handling");
   const handlePopoverDidClose = source.slice(didCloseStart, didCloseEnd);
 
-  // Full Liquid Glass needs app activation on macOS 26+, but activating in the
-  // same runloop pass as popover.show() strands the popover on another display
-  // (#481). The contract: activation is deferred to the next runloop tick,
-  // gated on the popover still being shown, and followed by a realign guard.
+  // Single frosted style: the popover content always paints SwiftUI's native
+  // material on every macOS version, so the old Tahoe Liquid Glass opt-in and its
+  // app-activation dance must be gone, while the full-screen admission fallback
+  // stays deferred and latched.
   assert.match(
-    togglePopover,
-    /DispatchQueue\.main\.async[\s\S]*?self\.popover\.isShown[\s\S]*?if\s+#available\(macOS\s+26,\s*\*\)\s*\{[\s\S]*?canActivateForPopoverGlass\(\)[\s\S]*?NSApp\.activate\(ignoringOtherApps:\s*true\)[\s\S]*?realignPopoverWithAnchorIfDisplaced\(\)/,
-    "Tahoe activation must be deferred past the anchoring pass, gated on popover.isShown plus the focus-steal guard, and followed by the realign guard (#481).",
+    dashboardView,
+    /content\.background\(\.regularMaterial\)/,
+    "The popover must paint the frosted material itself instead of relying on system Liquid Glass.",
+  );
+  assert.doesNotMatch(
+    dashboardView,
+    /#available\(macOS 26/,
+    "Popover content must not branch into transparent macOS 26 Liquid Glass anymore.",
+  );
+  assert.doesNotMatch(
+    source,
+    /canActivateForPopoverGlass/,
+    "The macOS 26 Tahoe glass activation guard has been removed.",
   );
   assert.ok(
-    togglePopover.indexOf("let popoverAdmitted") !== -1 &&
-      togglePopover.indexOf("let popoverAdmitted") < togglePopover.indexOf("#available(macOS 26"),
-    "Only the glass activation is macOS 26-only. The admission check and its activate + re-show fallback must run on every version, or macOS 15 never gets the popover onto another app's full-screen Space (#681).",
+    togglePopover.indexOf("let popoverAdmitted") !== -1,
+    "The admission check must still run on every version, or macOS 15 never gets the popover onto a full-screen Space (#681).",
   );
   assert.match(
-    source,
-    /private\s+func\s+canActivateForPopoverGlass\(\)\s*->\s*Bool\s*\{[\s\S]*?window\.canBecomeKey[\s\S]*?window\.screen\s*!==\s*anchorScreen\s*\|\|\s*!window\.isOnActiveSpace[\s\S]*?return\s+false/,
-    "Activation must be skipped while another key-capable window is visible on a different screen or Space — it would dismiss the transient popover (#481).",
+    togglePopover,
+    /let\s+popoverAdmitted\s*=\s*self\.popover\.contentViewController\?\.view\.window\?\.isOnActiveSpace[\s\S]*?if\s+!popoverAdmitted\s*\{[\s\S]*?NSApp\.activate\(ignoringOtherApps:\s*true\)[\s\S]*?reshowPopoverOnActiveSpace\(\)/,
+    "Only a popover that missed the active Space activates the app and re-shows at the same anchor.",
+  );
+  assert.doesNotMatch(
+    togglePopover,
+    /#available\(macOS 26/,
+    "The popover open path must not contain macOS 26-only glass branches.",
   );
   assert.ok(
     togglePopover.indexOf("window.makeKey()") <
       togglePopover.indexOf("NSApp.activate(ignoringOtherApps: true)"),
-    "Forced activation must never run before the popover is key, or AppKit may restore a stale Dashboard window and Space.",
+    "Admission activation must never run before the popover is key, or AppKit may restore a stale Dashboard window and Space.",
   );
   const activateMatches = togglePopover.match(/NSApp\.activate/g) || [];
   assert.equal(
     activateMatches.length,
-    2,
-    "togglePopover must contain exactly two NSApp.activate calls — the guarded everyday one and the full-screen admission one, both deferred.",
+    1,
+    "togglePopover must contain exactly one NSApp.activate call — the full-screen admission fallback, inside the deferred block.",
   );
   assert.ok(
     togglePopover.indexOf("DispatchQueue.main.async") <
