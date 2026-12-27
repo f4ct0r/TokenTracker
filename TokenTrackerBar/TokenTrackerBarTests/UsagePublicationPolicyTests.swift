@@ -47,7 +47,7 @@ final class UsagePublicationPolicyTests: XCTestCase {
         )
         XCTAssertFalse(queue.isEmpty)
         XCTAssertEqual(queue.sources, [.localQueue, .accountUpload])
-        XCTAssertEqual(queue.summaries, .all)
+        XCTAssertEqual(queue.summaries, [.today, .rolling, .total])
 
         XCTAssertNil(
             queue.takeIfReady(
@@ -64,7 +64,7 @@ final class UsagePublicationPolicyTests: XCTestCase {
             hiddenRefreshInFlight: false
         )
         XCTAssertEqual(pending?.sources, [.localQueue, .accountUpload])
-        XCTAssertEqual(pending?.summaries, .all)
+        XCTAssertEqual(pending?.summaries, [.today, .rolling, .total])
         XCTAssertTrue(queue.isEmpty)
     }
 
@@ -149,7 +149,9 @@ final class UsagePublicationPolicyTests: XCTestCase {
                 sources: [.localQueue, .accountUpload],
                 requested: .all
             ),
-            .all
+            // Tool speed is a refresh request, not a publication slot:
+            // summariesToRefresh only ever returns today/rolling/total.
+            [.today, .rolling, .total]
         )
     }
 

@@ -774,10 +774,12 @@ settings.menubar.checkUpdates,ui,SettingsPage,SettingsPage,mb_check_updates,"Che
 settings.footer.statusPage,ui,SettingsPage,NativeAppFooter,status_page,"System status",,active
 menubar.slot.primary,ui,WidgetsPage,MenuBarDisplayCard,slot_primary,"Primary slot",,active
 menubar.slot.secondary,ui,WidgetsPage,MenuBarDisplayCard,slot_secondary,"Secondary slot",,active
+menubar.slot.tertiary,ui,WidgetsPage,MenuBarDisplayCard,slot_tertiary,"Tertiary slot",,active
 menubar.native_only,ui,WidgetsPage,MenuBarDisplayCard,native_only,"Open TokenTrackerBar for macOS to edit the live menu bar display.",,active
 menubar.metric.today_tokens,ui,WidgetsPage,MenuBarDisplayCard,metric_today_tokens,"Today Tokens",,active
 menubar.metric.none,ui,WidgetsPage,MenuBarDisplayCard,metric_none,"None (hide slot)",,active
 menubar.metric.today_cost,ui,WidgetsPage,MenuBarDisplayCard,metric_today_cost,"Today Cost",,active
+menubar.metric.active_tps,ui,WidgetsPage,MenuBarDisplayCard,metric_active_tps,"Active Tool TPS",,active
 menubar.metric.last_7d_tokens,ui,WidgetsPage,MenuBarDisplayCard,metric_last_7d,"Last 7 Days",,active
 menubar.metric.total_tokens,ui,WidgetsPage,MenuBarDisplayCard,metric_total_tokens,"Total Tokens",,active
 menubar.metric.total_cost,ui,WidgetsPage,MenuBarDisplayCard,metric_total_cost,"Total Cost",,active

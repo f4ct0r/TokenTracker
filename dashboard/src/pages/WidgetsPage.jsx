@@ -302,21 +302,24 @@ function metricLabel(id, fallback) {
       return copy("menubar.metric.antigravity_gemini_7d");
     case "antigravityGemini5h":
       return copy("menubar.metric.antigravity_gemini_5h");
+    case "activeTps":
+      return copy("menubar.metric.active_tps");
     default:
       return fallback;
   }
 }
 
-function fillTwoSlots(ids, availableItems) {
+function fillSlots(ids, availableItems, maxItems = 3) {
+  const limit = Math.max(1, Number(maxItems) || 3);
   const allowed = new Set(availableItems.map((item) => item.id));
-  // "none" is positional and may repeat — keep it as-is in either slot.
+  // "none" is positional and may repeat — keep it as-is in any slot.
   const filled = ids.filter((id) => id === MENU_BAR_NONE_ID || allowed.has(id));
   for (const item of availableItems) {
-    if (filled.length >= 2) break;
+    if (filled.length >= limit) break;
     if (item.id === MENU_BAR_NONE_ID) continue;
     if (!filled.includes(item.id)) filled.push(item.id);
   }
-  return filled.slice(0, 2);
+  return filled.slice(0, limit);
 }
 
 /**
@@ -382,7 +385,11 @@ function MenuBarPreview({ slotConfigs, showStats, iconStyle }) {
 }
 
 function MenuBarSlotSelect({ slot, value, options, disabled, onChange }) {
-  const slotLabel = slot === 0 ? copy("menubar.slot.primary") : copy("menubar.slot.secondary");
+  const slotLabel = slot === 0
+    ? copy("menubar.slot.primary")
+    : slot === 1
+      ? copy("menubar.slot.secondary")
+      : copy("menubar.slot.tertiary");
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-oai-gray-500 dark:text-oai-gray-400">
@@ -450,12 +457,15 @@ function MenuBarDisplayCard() {
     }));
   }, [settings?.menuBarAvailableItems]);
 
-  const maxItems = Number(settings?.menuBarMaxItems) || 2;
+  const maxItems = Number(settings?.menuBarMaxItems) || 3;
   const selectedIds = useMemo(
     () => normalizeMenuBarItems(settings?.menuBarItems, availableItems, maxItems),
     [availableItems, maxItems, settings?.menuBarItems],
   );
-  const slotIds = useMemo(() => fillTwoSlots(selectedIds, availableItems), [availableItems, selectedIds]);
+  const slotIds = useMemo(
+    () => fillSlots(selectedIds, availableItems, maxItems),
+    [availableItems, maxItems, selectedIds],
+  );
   const showStats = settings?.showStats !== false;
 
   const saveSelection = (ids) => {
@@ -464,22 +474,24 @@ function MenuBarDisplayCard() {
 
   const changeSlot = (slot, id) => {
     const next = [...slotIds];
-    const otherSlot = slot === 0 ? 1 : 0;
-    // Both slots may be "none"; only real metrics must stay distinct.
-    if (id !== MENU_BAR_NONE_ID && next[otherSlot] === id) return;
+    while (next.length <= slot) next.push(MENU_BAR_NONE_ID);
+    // Several slots may be "none"; only real metrics must stay distinct.
+    if (id !== MENU_BAR_NONE_ID) {
+      const existing = next.indexOf(id);
+      if (existing !== -1 && existing !== slot) next[existing] = next[slot];
+    }
     next[slot] = id;
     saveSelection(next);
   };
 
-  const slotConfigs = [0, 1].map((slot) => {
+  const slotConfigs = Array.from({ length: Math.max(1, maxItems) }, (_, slot) => {
     const currentValue = slotIds[slot] || availableItems[slot]?.id || "";
-    const otherSlot = slot === 0 ? 1 : 0;
-    const otherValue = slotIds[otherSlot];
+    const takenByOtherSlots = slotIds.filter((_, index) => index !== slot);
     const options = availableItems.filter(
       (candidate) =>
         candidate.id === MENU_BAR_NONE_ID ||
         candidate.id === currentValue ||
-        candidate.id !== otherValue,
+        !takenByOtherSlots.includes(candidate.id),
     );
     const item = availableItems.find((candidate) => candidate.id === currentValue);
     return { slot, currentValue, options, item };
@@ -496,7 +508,7 @@ function MenuBarDisplayCard() {
     <article className="rounded-xl border border-oai-gray-200 bg-white p-5 transition-colors duration-200 dark:border-oai-gray-800 dark:bg-oai-gray-900 sm:p-6">
       <MenuBarPreview slotConfigs={slotConfigs} showStats={showStats} iconStyle={iconStyle} />
 
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+      <div className={cn("mt-5 grid grid-cols-1 gap-3 sm:gap-4", slotConfigs.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
         {slotConfigs.map(({ slot, currentValue, options }) => (
           <MenuBarSlotSelect
             key={slot}

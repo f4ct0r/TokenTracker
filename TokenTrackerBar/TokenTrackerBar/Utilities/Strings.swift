@@ -427,6 +427,7 @@ enum Strings {
     static var menuRingShowsRemaining: String { t("Show Remaining", "显示剩余量", "顯示剩餘量", "残りを表示", "남은 양 표시", "Afficher le restant") }
     static var menuPrimarySlot: String { t("Primary", "主指标", "主指標", "プライマリ", "기본", "Principal") }
     static var menuSecondarySlot: String { t("Secondary", "副指标", "副指標", "セカンダリ", "보조", "Secondaire") }
+    static var menuTertiarySlot: String { t("Tertiary", "第三指标", "第三指標", "ターシャリ", "세 번째", "Tertiaire") }
     static var menuSlotNone: String { t("None", "不显示", "不顯示", "表示しない", "표시 안 함", "Aucun") }
     static var alertHideIconTitle: String { t("Hide the menu bar icon?", "隐藏菜单栏图标？", "隱藏選單列圖示？", "メニューバーアイコンを隠しますか？", "메뉴바 아이콘을 숨길까요?", "Masquer l'icône de la barre des menus ?") }
     static var alertHideIconMessage: String { t("The Dynamic Island is now showing your stats. You can hide the menu bar icon to save space — the island's gear button and right-click menu keep everything reachable.", "灵动岛已经在展示你的统计数据。可以隐藏菜单栏图标以节省空间——通过灵动岛的齿轮按钮或右键菜单仍可访问全部功能。", "靈動島已經在展示你的統計資料。可以隱藏選單列圖示以節省空間——透過靈動島的齒輪按鈕或右鍵選單仍可存取全部功能。", "ダイナミックアイランドが統計を表示しています。メニューバーアイコンを非表示にしてスペースを節約できます。アイランドのギアボタンや右クリックメニューからすべての機能にアクセスできます。", "다이나믹 아일랜드가 통계를 표시하고 있습니다. 메뉴바 아이콘을 숨겨 공간을 절약할 수 있으며, 아일랜드의 기어 버튼과 우클릭 메뉴로 모든 기능에 접근할 수 있습니다.", "La Dynamic Island affiche désormais vos statistiques. Vous pouvez masquer l'icône de la barre des menus pour gagner de la place — le bouton d'engrenage et le menu contextuel de l'îlot gardent tout accessible.") }

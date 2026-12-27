@@ -691,17 +691,17 @@ final class StatusBarController: NSObject {
                 return genericLimitValue(id: id, metric: metric, configured: viewModel.usageLimits?.devin?.configured, error: viewModel.usageLimits?.devin?.error, window: viewModel.usageLimits?.devin?.primaryWindow)
             case .devinWeekly:
                 return genericLimitValue(id: id, metric: metric, configured: viewModel.usageLimits?.devin?.configured, error: viewModel.usageLimits?.devin?.error, window: viewModel.usageLimits?.devin?.secondaryWindow)
-            case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps:
+            case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps, .activeTps:
                 return toolSpeedValue(id: id, metric: metric)
             }
         }
     }
 
-    /// Measured generation speed for a tool today, or nil while no timed
-    /// request exists (the slot then renders nothing, like an absent window).
+    /// Measured generation speed for a tool today (the auto slot reads whichever
+    /// tool ran most recently), or nil while no timed request exists — the slot
+    /// then renders nothing, like an absent window.
     private func toolSpeedValue(id: String, metric: MenuBarDisplayMetric) -> MenuBarDisplayValue? {
-        guard let source = metric.speedSource,
-              let speed = viewModel.toolSpeed(for: source) else { return nil }
+        guard let speed = viewModel.toolSpeed(for: metric) else { return nil }
         let text = ToolSpeedFormat.text(speed)
         guard !text.isEmpty else { return nil }
         return MenuBarDisplayValue(id: id, label: metric.menuLabel, value: text)
@@ -1414,12 +1414,18 @@ final class StatusBarController: NSObject {
             let payload = MenuBarDisplayPreferences.availableItemsPayload(
                 for: viewModel.usageLimits,
                 keepingSelected: selectedIDs,
-                hiddenProviders: LimitsSettingsStore.shared.hiddenProviders
+                hiddenProviders: LimitsSettingsStore.shared.hiddenProviders,
+                toolSpeedSources: viewModel.toolSpeedSources
             )
             for slot in 0..<MenuBarDisplayPreferences.maxVisibleItems {
                 let currentID = slot < selectedIDs.count ? selectedIDs[slot] : nil
                 let currentLabel = payload.first { $0["id"] == currentID }?["label"] ?? ""
-                let slotTitle = slot == 0 ? Strings.menuPrimarySlot : Strings.menuSecondarySlot
+                let slotTitle: String
+                switch slot {
+                case 0: slotTitle = Strings.menuPrimarySlot
+                case 1: slotTitle = Strings.menuSecondarySlot
+                default: slotTitle = Strings.menuTertiarySlot
+                }
                 let slotItem = NSMenuItem(
                     title: currentLabel.isEmpty ? slotTitle : "\(slotTitle): \(currentLabel)",
                     action: nil,
@@ -1618,15 +1624,17 @@ final class StatusBarController: NSObject {
     @objc private func selectMenuBarSlotMetric(_ sender: NSMenuItem) {
         guard let info = sender.representedObject as? [String: Any],
               let slot = info["slot"] as? Int,
-              let id = info["id"] as? String else { return }
+              let id = info["id"] as? String,
+              slot >= 0,
+              slot < MenuBarDisplayPreferences.maxVisibleItems else { return }
         var ids = MenuBarDisplayPreferences.read()
-        guard ids.indices.contains(slot) else { return }
-        let other = slot == 0 ? 1 : 0
-        // "None" may occupy both slots; only real metrics must stay distinct.
+        while ids.count <= slot { ids.append(MenuBarDisplayPreferences.noneID) }
+        // "None" may occupy several slots; only real metrics must stay distinct.
         if id != MenuBarDisplayPreferences.noneID,
-           ids.indices.contains(other), ids[other] == id {
-            // Keep both slots distinct by swapping instead of rejecting.
-            ids[other] = ids[slot]
+           let existing = ids.firstIndex(of: id),
+           existing != slot {
+            // Keep the slots distinct by swapping instead of rejecting.
+            ids[existing] = ids[slot]
         }
         ids[slot] = id
         MenuBarDisplayPreferences.write(ids)

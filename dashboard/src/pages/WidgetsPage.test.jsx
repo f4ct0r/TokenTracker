@@ -220,4 +220,58 @@ describe("WidgetsPage menu bar configurator", () => {
       value: false,
     });
   });
+
+  it("configures three menu bar slots including the auto TPS slot", async () => {
+    const user = userEvent.setup();
+    const bridge = installNativeBridge({
+      showStats: true,
+      menuBarItems: ["todayTokens", "todayCost", "activeTps"],
+      menuBarMaxItems: 3,
+      menuBarAvailableItems: [
+        { id: "todayTokens", label: "Today Tokens", shortLabel: "Tokens", category: "tokens" },
+        { id: "todayCost", label: "Today Cost", shortLabel: "Cost", category: "cost" },
+        { id: "activeTps", label: "Active Tool TPS", shortLabel: "TPS", category: "speed" },
+        { id: "claudeTps", label: "Claude Code TPS", shortLabel: "Cl TPS", category: "speed" },
+      ],
+    });
+
+    render(<WidgetsPage />);
+    act(() => bridge.pushSettings());
+
+    const primary = await screen.findByRole("combobox", { name: copy("menubar.slot.primary") });
+    const secondary = screen.getByRole("combobox", { name: copy("menubar.slot.secondary") });
+    const tertiary = screen.getByRole("combobox", { name: copy("menubar.slot.tertiary") });
+    expect(primary).toHaveTextContent(copy("menubar.metric.today_tokens"));
+    expect(secondary).toHaveTextContent(copy("menubar.metric.today_cost"));
+    expect(tertiary).toHaveTextContent(copy("menubar.metric.active_tps"));
+    // The preview shows the speed sample the auto slot will render.
+    expect(screen.getByText("62 t/s")).toBeInTheDocument();
+
+    // The auto TPS slot is already taken, so another slot must not offer it.
+    await act(async () => {
+      await user.click(secondary);
+    });
+    const listbox = await screen.findByRole("listbox", { name: copy("menubar.slot.secondary") });
+    expect(
+      within(listbox).queryByRole("option", { name: copy("menubar.metric.today_tokens") }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(listbox).queryByRole("option", { name: copy("menubar.metric.active_tps") }),
+    ).not.toBeInTheDocument();
+
+    const claudeTpsOption = within(listbox).getByRole("option", { name: "Claude Code TPS" });
+    await act(async () => {
+      await user.pointer([
+        { keys: "[TouchA>]", target: claudeTpsOption },
+        { keys: "[/TouchA]", target: claudeTpsOption },
+      ]);
+    });
+    await waitFor(() => {
+      expect(bridge.messages).toContainEqual({
+        type: "setSetting",
+        key: "menuBarItems",
+        value: ["todayTokens", "claudeTps", "activeTps"],
+      });
+    });
+  });
 });

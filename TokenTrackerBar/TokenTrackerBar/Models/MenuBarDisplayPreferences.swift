@@ -52,6 +52,10 @@ enum MenuBarDisplayMetric: String, CaseIterable {
     case dshTps
     case piDesktopTps
 
+    /// Auto speed slot: whichever timed tool ran most recently today, so the
+    /// menu bar shows one TPS number without pinning a single provider.
+    case activeTps
+
     var menuLabel: String {
         switch self {
         case .todayTokens: return "Tokens"
@@ -104,6 +108,7 @@ enum MenuBarDisplayMetric: String, CaseIterable {
         case .zcodeTps: return "ZC TPS"
         case .dshTps: return "DSH TPS"
         case .piDesktopTps: return "PD TPS"
+        case .activeTps: return "TPS"
         }
     }
 
@@ -157,6 +162,7 @@ enum MenuBarDisplayMetric: String, CaseIterable {
         case .zcodeTps: return "ZCode TPS"
         case .dshTps: return "DeepSeek Harness TPS"
         case .piDesktopTps: return "PI-Desktop TPS"
+        case .activeTps: return "Active Tool TPS"
         }
     }
 
@@ -180,13 +186,14 @@ enum MenuBarDisplayMetric: String, CaseIterable {
              .qoderQuota, .qoderUltimate,
              .devinDaily, .devinWeekly:
             return "limits"
-        case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps:
+        case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps, .activeTps:
             return "speed"
         }
     }
 
     /// Session-analytics source whose measured speed feeds this slot. `nil` for
-    /// every metric that is not a tool-speed slot.
+    /// every metric that is not a per-tool speed slot — including the auto
+    /// slot, which resolves its source from `toolSpeeds` at render time.
     var speedSource: String? {
         switch self {
         case .claudeTps: return "claude"
@@ -198,13 +205,18 @@ enum MenuBarDisplayMetric: String, CaseIterable {
         }
     }
 
+    /// Slots whose value comes from the session analytics speed samples rather
+    /// than from a usage window.
+    var isSpeedSlot: Bool {
+        speedSource != nil || self == .activeTps
+    }
     /// Provider this metric is sourced from. `nil` for token/cost metrics that
     /// are always selectable. Used to filter the dropdown so users only see
     /// limit slots for providers they've configured.
     var providerKey: String? {
         switch self {
         case .todayTokens, .todayCost, .last7dTokens, .totalTokens, .totalCost,
-             .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps:
+             .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps, .activeTps:
             return nil
         case .claude5h, .claude7d: return "claude"
         case .codex5h, .codex7d, .codexCredits, .codexSpark5h, .codexSpark7d: return "codex"
@@ -302,15 +314,19 @@ private extension UsageLimitsResponse {
         case .devinDaily: return devin?.primaryWindow != nil
         case .devinWeekly: return devin?.secondaryWindow != nil
         // Speed slots are gated on measured samples, not on a limit window.
-        case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps: return true
+        case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps, .activeTps: return true
         }
     }
 }
 
 enum MenuBarDisplayPreferences {
     static let key = "MenuBarDisplayItems"
-    static let defaultIDs = [MenuBarDisplayMetric.todayTokens.rawValue, MenuBarDisplayMetric.todayCost.rawValue]
-    static let maxVisibleItems = 2
+    static let defaultIDs = [
+        MenuBarDisplayMetric.todayTokens.rawValue,
+        MenuBarDisplayMetric.todayCost.rawValue,
+        MenuBarDisplayMetric.activeTps.rawValue,
+    ]
+    static let maxVisibleItems = 3
     /// Sentinel slot id meaning "show nothing in this slot" (issue #379:
     /// laptops are tight on menu-bar space; users want a single metric).
     /// Deliberately not a `MenuBarDisplayMetric` case — every consumer that
@@ -335,9 +351,11 @@ enum MenuBarDisplayPreferences {
                 // Tool-speed slots appear once the session analytics report a
                 // measured rate for that tool; a selected slot survives until
                 // the next load proves the data gone (same rule as providers).
-                if let speedSource = metric.speedSource {
+                // The auto slot only needs any measured sample to be offered.
+                if metric.isSpeedSlot {
                     if selectedSet.contains(metric.rawValue) { return true }
                     guard let toolSpeedSources else { return false }
+                    guard let speedSource = metric.speedSource else { return !toolSpeedSources.isEmpty }
                     return toolSpeedSources.contains(speedSource)
                 }
                 guard let provider = metric.providerKey else { return true }
@@ -430,7 +448,7 @@ enum MenuBarDisplayPreferences {
                  .qoderQuota, .qoderUltimate,
                  .devinDaily, .devinWeekly:
                 break
-            case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps:
+            case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps, .activeTps:
                 selection.insert(.speed)
             }
         }

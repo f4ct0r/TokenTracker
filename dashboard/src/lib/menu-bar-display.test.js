@@ -7,7 +7,7 @@ import {
 } from "./menu-bar-display.js";
 
 describe("normalizeMenuBarItems", () => {
-  it("keeps the default Token + Cost display when no valid selection exists", () => {
+  it("keeps the default Tokens + Cost + TPS display when no valid selection exists", () => {
     expect(normalizeMenuBarItems(null)).toEqual(DEFAULT_MENU_BAR_ITEMS);
     expect(normalizeMenuBarItems(["unknown"])).toEqual(DEFAULT_MENU_BAR_ITEMS);
   });
@@ -39,6 +39,20 @@ describe("normalizeMenuBarItems", () => {
     expect(normalizeMenuBarItems([MENU_BAR_NONE_ID, MENU_BAR_NONE_ID])).toEqual([
       MENU_BAR_NONE_ID,
       MENU_BAR_NONE_ID,
+    ]);
+  });
+
+  it("defaults to Tokens + Cost + the auto TPS slot", () => {
+    expect(DEFAULT_MENU_BAR_ITEMS).toEqual(["todayTokens", "todayCost", "activeTps"]);
+    expect(FALLBACK_MENU_BAR_ITEMS.some((item) => item.id === "activeTps")).toBe(true);
+    expect(normalizeMenuBarItems(null, FALLBACK_MENU_BAR_ITEMS, 3)).toEqual(DEFAULT_MENU_BAR_ITEMS);
+  });
+
+  it("keeps a stored three-slot selection including the auto TPS slot", () => {
+    expect(normalizeMenuBarItems(["todayTokens", "todayCost", "activeTps"])).toEqual([
+      "todayTokens",
+      "todayCost",
+      "activeTps",
     ]);
   });
 });

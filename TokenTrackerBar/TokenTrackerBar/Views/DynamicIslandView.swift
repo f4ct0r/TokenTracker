@@ -388,7 +388,7 @@ struct DynamicIslandView: View {
             return (nil, "Flash", limitPercentText(for: metric) ?? "--")
         case .geminiLite:
             return (nil, "Lite", limitPercentText(for: metric) ?? "--")
-        case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps:
+        case .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps, .activeTps:
             return ("speedometer", metric.menuLabel, toolSpeedText(for: metric) ?? "--")
         default:
             return (nil, metric.menuLabel, limitPercentText(for: metric) ?? "--")
@@ -404,7 +404,7 @@ struct DynamicIslandView: View {
 
     /// Tool speed for a wing, matching the menu bar's value formatting.
     private func toolSpeedText(for metric: MenuBarDisplayMetric) -> String? {
-        guard let source = metric.speedSource, let speed = viewModel.toolSpeed(for: source) else { return nil }
+        guard let speed = viewModel.toolSpeed(for: metric) else { return nil }
         let text = ToolSpeedFormat.text(speed)
         return text.isEmpty ? nil : text
     }

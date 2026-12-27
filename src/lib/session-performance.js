@@ -284,6 +284,9 @@ function modelTimings(sessions, include) {
 // Same weighted samples as modelTimings, grouped by the session's tool source
 // instead of its model. The menu-bar speed slots read this: one call answers
 // "how fast is each tool today" without shipping model-level rows.
+//
+// `last_activity` is the newest half-hour bucket that carried a timed request,
+// so the menu bar's auto TPS slot can pick the tool that ran most recently.
 function sourceTimings(sessions, include) {
   const totals = new Map();
   for (const session of sessions) {
@@ -291,18 +294,23 @@ function sourceTimings(sessions, include) {
     if (!source) continue;
     for (const bucket of session.performance_windows || []) {
       if (!include(bucket) || !(bucket.duration_ms > 0) || !(bucket.output_tokens > 0)) continue;
-      const row = totals.get(source) || { source, output_tokens: 0, duration_ms: 0, requests: 0 };
+      const row = totals.get(source) || { source, output_tokens: 0, duration_ms: 0, requests: 0, last_activity_ms: null };
       row.output_tokens += nonNegative(bucket.output_tokens);
       row.duration_ms += nonNegative(bucket.duration_ms);
       row.requests += nonNegative(bucket.requests);
+      const bucketMs = Date.parse(bucket.hour_start);
+      if (Number.isFinite(bucketMs) && (row.last_activity_ms === null || bucketMs > row.last_activity_ms)) {
+        row.last_activity_ms = bucketMs;
+      }
       totals.set(source, row);
     }
   }
   return [...totals.values()]
-    .map((row) => ({
+    .map(({ last_activity_ms: lastActivityMs, ...row }) => ({
       ...row,
       tokens_per_second: row.duration_ms > 0 && row.output_tokens > 0
         ? row.output_tokens / (row.duration_ms / 1000) : null,
+      last_activity: lastActivityMs === null ? null : new Date(lastActivityMs).toISOString(),
     }))
     .sort((left, right) => right.output_tokens - left.output_tokens);
 }

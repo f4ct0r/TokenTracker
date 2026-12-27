@@ -179,6 +179,23 @@ class DashboardViewModel: ObservableObject {
         toolSpeeds.first { $0.source == source }?.positiveRate
     }
 
+    /// (source, rate) of the tool whose timed request finished most recently
+    /// today. Falls back to the busiest tool (server order) when the local
+    /// server does not send `last_activity`.
+    func activeToolSpeed() -> (source: String, rate: Double)? {
+        guard let best = ToolSpeed.mostRecent(in: toolSpeeds),
+              let rate = best.positiveRate else { return nil }
+        return (best.source, rate)
+    }
+
+    /// Rate for a speed slot: per-tool slots read their own source, the auto
+    /// slot reads whichever tool measured a request most recently.
+    func toolSpeed(for metric: MenuBarDisplayMetric) -> Double? {
+        if let source = metric.speedSource { return toolSpeed(for: source) }
+        guard metric.isSpeedSlot else { return nil }
+        return activeToolSpeed()?.rate
+    }
+
     // Rolling stats (always 30-day window)
     var last7dTokens: Int { rollingSummary?.rolling.last7d.totals.billableTotalTokens ?? 0 }
     var last7dActiveDays: Int { rollingSummary?.rolling.last7d.activeDays ?? 0 }

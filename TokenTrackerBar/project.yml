@@ -181,6 +181,8 @@ targets:
       - path: TokenTrackerBar/Models/PopoverPlacementPolicy.swift
       - path: TokenTrackerBar/Models/MenuBarIconStyle.swift
       - path: TokenTrackerBar/Models/MenuBarIconLoop.swift
+      # ToolSpeeds feeds the menu-bar TPS slots and its unit tests.
+      - path: TokenTrackerBar/Models/ToolSpeeds.swift
       - path: TokenTrackerBar/Models/UsageLimits.swift
       - path: TokenTrackerBar/Models/LimitPace.swift
       - path: TokenTrackerBar/Models/WeeklyLimitResetDetector.swift

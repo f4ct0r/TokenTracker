@@ -1,4 +1,4 @@
-export const DEFAULT_MENU_BAR_ITEMS = ["todayTokens", "todayCost"];
+export const DEFAULT_MENU_BAR_ITEMS = ["todayTokens", "todayCost", "activeTps"];
 
 // Sentinel slot id meaning "show nothing in this slot" (issue 379). Always a
 // legal value, allowed in both slots, and exempt from de-duplication.
@@ -34,9 +34,15 @@ export const FALLBACK_MENU_BAR_ITEMS = [
   { id: "antigravityClaude5h", label: "Antigravity Claude 5h Limit", shortLabel: "Ag Cl 5h", category: "limits" },
   { id: "antigravityGeminiWeekly", label: "Antigravity Gemini 7d Limit", shortLabel: "Ag Gm 7d", category: "limits" },
   { id: "antigravityGemini5h", label: "Antigravity Gemini 5h Limit", shortLabel: "Ag Gm 5h", category: "limits" },
+  { id: "activeTps", label: "Active Tool TPS", shortLabel: "TPS", category: "speed" },
+  { id: "claudeTps", label: "Claude Code TPS", shortLabel: "Cl TPS", category: "speed" },
+  { id: "codexTps", label: "Codex TPS", shortLabel: "Cx TPS", category: "speed" },
+  { id: "zcodeTps", label: "ZCode TPS", shortLabel: "ZC TPS", category: "speed" },
+  { id: "dshTps", label: "DeepSeek Harness TPS", shortLabel: "DSH TPS", category: "speed" },
+  { id: "piDesktopTps", label: "PI-Desktop TPS", shortLabel: "PD TPS", category: "speed" },
 ];
 
-export function normalizeMenuBarItems(ids, availableItems = FALLBACK_MENU_BAR_ITEMS, maxItems = 2) {
+export function normalizeMenuBarItems(ids, availableItems = FALLBACK_MENU_BAR_ITEMS, maxItems = 3) {
   const allowed = new Set(availableItems.map((item) => item.id));
   const seen = new Set();
   const normalized = Array.isArray(ids)
@@ -48,5 +54,5 @@ export function normalizeMenuBarItems(ids, availableItems = FALLBACK_MENU_BAR_IT
       })
     : [];
   const fallback = normalized.length > 0 ? normalized : DEFAULT_MENU_BAR_ITEMS;
-  return fallback.slice(0, Math.max(1, Number(maxItems) || 2));
+  return fallback.slice(0, Math.max(1, Number(maxItems) || 3));
 }

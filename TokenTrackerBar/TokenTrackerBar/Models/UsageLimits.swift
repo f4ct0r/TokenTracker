@@ -50,7 +50,7 @@ extension UsageLimitsResponse {
         }
         switch metric {
         case .todayTokens, .todayCost, .last7dTokens, .totalTokens, .totalCost,
-             .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps:
+             .claudeTps, .codexTps, .zcodeTps, .dshTps, .piDesktopTps, .activeTps:
             // Speed slots have no quota window; StatusBarController and the
             // island read toolSpeeds directly instead of a percentage.
             return nil
