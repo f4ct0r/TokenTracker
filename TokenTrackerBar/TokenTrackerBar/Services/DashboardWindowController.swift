@@ -104,7 +104,7 @@ final class DashboardWindowController: NSObject, NSWindowDelegate, WKNavigationD
         }
         contentController.add(self, name: "nativeOAuth")
         contentController.add(self, name: "nativeBridge")
-        // Earliest paint: transparent root so NSVisualEffectView is visible (index.html also sets native-app via nativeBridge).
+        // Earliest paint: transparent root so the plain window background is visible (index.html also sets native-app via nativeBridge).
         let transparencyBootstrap = """
         (function(){
           window.__TOKENTRACKER_CLOUD_EXPORT__ = true;
@@ -132,7 +132,7 @@ final class DashboardWindowController: NSObject, NSWindowDelegate, WKNavigationD
         webView.setValue(false, forKey: "drawsBackground")
         self.webView = webView
 
-        // Container: Liquid Glass (macOS 26+) or NSVisualEffectView under a transparent WKWebView (sidebar + chrome see through).
+        // Container: plain adaptive system background under a transparent WKWebView (sidebar + chrome see through).
         let container = NSView()
         container.wantsLayer = true
         container.layer?.backgroundColor = NSColor.clear.cgColor
@@ -191,9 +191,10 @@ final class DashboardWindowController: NSObject, NSWindowDelegate, WKNavigationD
         window.isReleasedWhenClosed = false
         window.setFrameAutosaveName("DashboardWindow")
         window.center()
-        // Clear window so native glass / vibrancy + transparent WKWebView show material (not an opaque gray sheet).
-        window.isOpaque = false
-        window.backgroundColor = .clear
+        // Opaque system window background; the plain background view below the
+        // transparent WKWebView paints the same adaptive light/dark color.
+        window.isOpaque = true
+        window.backgroundColor = .windowBackgroundColor
         // Dashboard is a primary work window: it can enter full screen, but must not attach to another app's full-screen Space.
         window.collectionBehavior = [.managed, .fullScreenPrimary]
         // The loading overlay paints before the page can report its theme.
@@ -251,7 +252,7 @@ final class DashboardWindowController: NSObject, NSWindowDelegate, WKNavigationD
         webView?.load(request)
     }
 
-    /// Match dashboard light/dark so native glass / `NSVisualEffectView` + window chrome follow the web theme.
+    /// Match dashboard light/dark so the plain adaptive background + window chrome follow the web theme.
     /// - `theme`: `"system"` | `"light"` | `"dark"` (matches `tokentracker-theme` in `localStorage`).
     func applyChromeAppearance(theme: String, resolvedIsDark: Bool) {
         UserDefaults.standard.set(theme, forKey: Self.chromeThemeKey)
@@ -402,7 +403,7 @@ final class DashboardWindowController: NSObject, NSWindowDelegate, WKNavigationD
 
     private func dismissLoadingOverlay() {
         guard let overlay = loadingOverlay else { return }
-        // Keep drawsBackground false so native glass / vibrancy shows through non-painted areas (sidebar + window chrome).
+        // Keep drawsBackground false so the plain adaptive window background shows through non-painted areas (sidebar + window chrome).
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.3
             overlay.animator().alphaValue = 0

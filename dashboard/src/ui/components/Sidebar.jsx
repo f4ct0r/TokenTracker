@@ -467,10 +467,14 @@ function SidebarBody({
  * already bounded by AppLayout's fixed-viewport flex container).
  */
 function Sidebar({ collapsed, onToggleCollapsed }) {
+  // The glass sidebar chrome (frosted pills/blur) only matches the glass
+  // appearance; classic light/dark controls must not add backdrop blur.
+  const { appearance } = useAppearance() ?? {};
   const nativeGlass = useMemo(() => {
     if (typeof window === "undefined") return false;
-    return isNativeEmbed() || isNativeApp();
-  }, []);
+    if (!(isNativeEmbed() || isNativeApp())) return false;
+    return appearance === "glass";
+  }, [appearance]);
 
   return (
     <aside

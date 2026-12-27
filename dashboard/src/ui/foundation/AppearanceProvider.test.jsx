@@ -43,20 +43,23 @@ afterEach(() => {
 });
 
 describe("appearance preference", () => {
-  it("starts with glass, removes it immediately and respects classic on reload", async () => {
+  it("starts classic, switches to glass immediately and respects classic on reload", async () => {
     const view = mount();
-    await expectAppearance("glass");
+    await expectAppearance("classic");
+    expect(localStorage.getItem(APPEARANCE_KEY)).toBeNull();
     fireEvent.click(button());
-    expect(button()).toHaveAttribute("data-kit", "false");
-    expect(localStorage.getItem(APPEARANCE_KEY)).toBe("classic");
+    await expectAppearance("glass");
+    expect(localStorage.getItem(APPEARANCE_KEY)).toBe("glass");
     view.unmount();
     mount();
-    await expectAppearance("classic");
-    fireEvent.click(button());
     await expectAppearance("glass");
+    fireEvent.click(button());
+    await expectAppearance("classic");
+    expect(localStorage.getItem(APPEARANCE_KEY)).toBe("classic");
   });
 
   it("does not replace a focused field when the glass chunk arrives mid-edit", async () => {
+    localStorage.setItem(APPEARANCE_KEY, "glass");
     render(
       <AppearanceProvider>
         <Probe />
@@ -81,14 +84,15 @@ describe("appearance preference", () => {
   it("handles changes from another window and resetting storage", async () => {
     localStorage.setItem(APPEARANCE_KEY, "unexpected");
     mount();
-    await expectAppearance("glass");
-    act(() => window.dispatchEvent(new StorageEvent("storage", { key: APPEARANCE_KEY, newValue: "classic" })));
     await expectAppearance("classic");
-    act(() => window.dispatchEvent(new StorageEvent("storage", { key: null })));
+    act(() => window.dispatchEvent(new StorageEvent("storage", { key: APPEARANCE_KEY, newValue: "glass" })));
     await expectAppearance("glass");
+    act(() => window.dispatchEvent(new StorageEvent("storage", { key: null })));
+    await expectAppearance("classic");
   });
 
   it("retries a discarded surface engine only when glass is explicitly re-enabled", async () => {
+    localStorage.setItem(APPEARANCE_KEY, "glass");
     mount();
     await expectAppearance("glass");
     const canvas = document.createElement("canvas");
@@ -96,7 +100,8 @@ describe("appearance preference", () => {
     try {
       act(() => canvas.dispatchEvent(new Event("webglcontextlost")));
       await expectAppearance("classic");
-      expect(localStorage.getItem(APPEARANCE_KEY)).toBeNull();
+      // The explicit opt-in stays stored while the lost surface falls back to classic controls.
+      expect(localStorage.getItem(APPEARANCE_KEY)).toBe("glass");
       fireEvent.click(button());
       await expectAppearance("classic");
       fireEvent.click(button());
@@ -110,19 +115,21 @@ describe("appearance preference", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error(); });
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error(); });
     mount();
-    await expectAppearance("glass");
-    fireEvent.click(button());
     await expectAppearance("classic");
+    fireEvent.click(button());
+    await expectAppearance("glass");
   });
 
   it("keeps working with the original controls when observers are unavailable", () => {
     vi.stubGlobal("ResizeObserver", undefined);
+    localStorage.setItem(APPEARANCE_KEY, "glass");
     mount();
     expect(button()).toHaveAttribute("data-kit", "false");
-    expect(localStorage.getItem(APPEARANCE_KEY)).toBeNull();
+    expect(localStorage.getItem(APPEARANCE_KEY)).toBe("glass");
   });
 
   it("does not mount a renderer for hidden settings panels", async () => {
+    localStorage.setItem(APPEARANCE_KEY, "glass");
     render(
       <AppearanceProvider>
         <Probe />
@@ -151,10 +158,10 @@ describe("appearance preference", () => {
     }
   });
 
-  it("allows an older desktop host without an appearance response to use glass", async () => {
+  it("falls back to classic for an older desktop host without an appearance response", async () => {
     vi.stubGlobal("webkit", { messageHandlers: { nativeBridge: { postMessage: vi.fn() } } });
     mount();
-    await expectAppearance("glass");
+    await expectAppearance("classic");
   });
 
   it.each(["mac", "windows"])("restores the native %s preference on a new origin without echoing it", async (platform) => {

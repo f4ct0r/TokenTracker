@@ -7,14 +7,16 @@ const AppearanceContext = createContext(null);
 const KitContext = createContext(null);
 
 function preference(value) {
-  return value === "classic" ? "classic" : "glass";
+  // Plain light/dark controls are the default; Liquid Glass is opt-in and
+  // only explicit "glass" selections keep it.
+  return value === "glass" ? "glass" : "classic";
 }
 
 function readAppearance() {
   try {
     return preference(localStorage.getItem(APPEARANCE_KEY));
   } catch {
-    return "glass";
+    return "classic";
   }
 }
 
