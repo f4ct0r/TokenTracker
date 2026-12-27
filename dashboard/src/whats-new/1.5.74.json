@@ -1,0 +1,25 @@
+{
+  "version": "1.5.74",
+  "items": [
+    {
+      "type": "improve",
+      "en": "The desktop dashboard now defaults to a plain light/dark appearance that follows the system, and the selected sidebar item uses a clear accent highlight so the current page is obvious at a glance. Liquid Glass stays available as an opt-in toggle in Settings → Appearance.",
+      "zh": "桌面仪表盘默认改用跟随系统的普通浅色/深色外观，侧边栏选中项使用更清晰的强调高亮，一眼就能看清当前页面；液态玻璃仍保留在 设置 → 外观 中可按需开启。",
+      "zh-TW": "桌面儀表板預設改用跟隨系統的普通淺色/深色外觀，側邊欄選中項目使用更明顯的強調高亮，一眼就能看清目前頁面；液態玻璃仍保留在 設定 → 外觀 中可依需求開啟。",
+      "ja": "デスクトップのダッシュボードは、システムに追従する通常のライト/ダーク外観が既定になり、サイドバーの選択項目がより明確なアクセント表示になったため、現在のページが一目で分かります。Liquid Glass は引き続き「設定 → 外観」から任意で有効にできます。",
+      "ko": "데스크톱 대시보드가 기본적으로 시스템을 따르는 일반 라이트/다크 외관을 사용하며, 사이드바의 선택 항목이 더 분명하게 강조되어 현재 페이지를 한눈에 알 수 있습니다. Liquid Glass는 설정 → 외관에서 원할 때 다시 켤 수 있습니다.",
+      "de": "Das Desktop-Dashboard nutzt jetzt standardmäßig ein schlichtes Hell-/Dunkel-Erscheinungsbild, das dem System folgt, und der ausgewählte Sidebar-Eintrag ist deutlich hervorgehoben, sodass die aktuelle Seite sofort erkennbar ist. Liquid Glass bleibt optional unter Einstellungen → Darstellung verfügbar.",
+      "fr": "Le tableau de bord de bureau utilise désormais par défaut une apparence claire/sombre simple qui suit le système, et l’élément sélectionné de la barre latérale est nettement mis en évidence pour repérer la page active d’un coup d’œil. Liquid Glass reste disponible en option dans Réglages → Apparence."
+    },
+    {
+      "type": "improve",
+      "en": "The desktop pet bubble now uses a consistent SwiftUI system material on every macOS version instead of the macOS 26-only glass effect, so it looks the same and builds locally on older Xcode toolchains.",
+      "zh": "桌面宠物气泡改用一致的 SwiftUI 系统材质，不再依赖 macOS 26 专属玻璃效果，在各版本 macOS 上外观一致，也便于旧版 Xcode 本地构建。",
+      "zh-TW": "桌面寵物氣泡改用一致的 SwiftUI 系統材質，不再依賴 macOS 26 專屬玻璃效果，在各版本 macOS 上外觀一致，也便於舊版 Xcode 在地建置。",
+      "ja": "デスクトップペットのバブルは macOS 26 専用のガラス効果をやめ、すべての macOS バージョンで一貫した SwiftUI のシステムマテリアルを使うようになりました。見た目が揃い、古い Xcode でもローカルビルドできます。",
+      "ko": "데스크톱 펫 말풍선이 macOS 26 전용 유리 효과 대신 모든 macOS 버전에서 일관된 SwiftUI 시스템 소재를 사용합니다. 모습이 같고 구버전 Xcode에서도 로컬 빌드가 수월합니다.",
+      "de": "Die Desktop-Pet-Sprechblase verwendet jetzt auf allen macOS-Versionen ein einheitliches SwiftUI-Systemmaterial statt des nur unter macOS 26 verfügbaren Glaseffekts – sie sieht überall gleich aus und lässt sich auch mit älteren Xcode-Toolchains lokal bauen.",
+      "fr": "La bulle du compagnon de bureau utilise désormais un matériau système SwiftUI cohérent sur toutes les versions de macOS au lieu de l’effet verre réservé à macOS 26 : aspect identique et compilation locale facilitée sur les anciennes versions de Xcode."
+    }
+  ]
+}
