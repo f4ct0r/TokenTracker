@@ -158,8 +158,8 @@ function NavItem({ item, collapsed, active, onClick }) {
         "flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] no-underline transition-colors",
         collapsed && "justify-center px-0 py-2",
         active
-          ? "bg-oai-gray-200/70 text-oai-black font-medium dark:bg-oai-gray-800 dark:text-white"
-          : "text-oai-gray-600 dark:text-oai-gray-400 hover:bg-oai-gray-200/50 hover:text-oai-black dark:hover:bg-oai-gray-800/60 dark:hover:text-white",
+          ? "bg-oai-brand-600/15 text-oai-brand-800 font-semibold ring-1 ring-inset ring-oai-brand-600/30 dark:bg-oai-brand-500/20 dark:text-oai-brand-300 dark:ring-oai-brand-400/35"
+          : "text-oai-gray-600 dark:text-oai-gray-400 hover:bg-oai-gray-200/60 hover:text-oai-black dark:hover:bg-oai-gray-800/70 dark:hover:text-white",
       )}
     >
       <span className="flex h-5 w-5 shrink-0 items-center justify-center">
