@@ -183,7 +183,18 @@ jobs:
       # Linux job by construction, and `npm test` is what CONTRIBUTING asks
       # contributors to run before opening a PR.
       - name: Test suite on macOS
-        run: npm test
+        run: |
+          set -euo pipefail
+          # qoder-cn-cli-limits asserts cache outcomes after short real-time waits;
+          # when hundreds of test files run concurrently its timers starve and
+          # flake on hosted runners. Run it alone first, then the rest at reduced
+          # file concurrency.
+          node --test --test-concurrency=1 test/qoder-cn-cli-limits.test.js
+          files=()
+          for file in test/*.test.js; do
+            if [ "$file" != "test/qoder-cn-cli-limits.test.js" ]; then files+=("$file"); fi
+          done
+          node --test --test-concurrency=2 "${files[@]}"
 
       # Without these, brew may refresh every tap first; that has taken over
       # seven minutes on a hosted runner for a seven-second install.
