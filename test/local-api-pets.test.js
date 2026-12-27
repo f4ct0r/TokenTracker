@@ -156,7 +156,12 @@ describe("local Codex pet API", () => {
     res.destroy = (error) => { destroyedWith = error; return res; };
     try {
       assert.equal(await handler(req, res, url), true);
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      // The fake stream emits its error on setImmediate; a loaded CI runner can
+      // take far longer than a fixed 20ms tick to deliver it, so poll until the
+      // response has been destroyed (bounded so a real regression still fails).
+      for (let attempt = 0; attempt < 200 && destroyedWith === undefined; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
     } finally {
       fs.createReadStream = original;
     }
