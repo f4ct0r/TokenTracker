@@ -447,20 +447,16 @@ test("macOS floating pet grows its host for multi-row usage bubbles", () => {
     /foregroundStyle\(\.white\.opacity\(0\.(?:62|94)\)\)/,
     "native glass foregrounds must remain semantic so the system can adapt contrast",
   );
-  assert.match(
-    companionSource,
-    /\.glassEffect\(\s*\.regular,\s*in: BubbleShape\(direction: \.down\)\s*\)/,
-  );
   assert.doesNotMatch(
     companionSource,
-    /\.regular\.tint\(/,
-    "the native floating bubble must keep the system-provided Liquid Glass appearance",
+    /\.glassEffect\(/,
+    "the floating bubble must use SwiftUI's system material rather than the macOS 26-only glassEffect modifier",
   );
   assert.match(companionSource, /BubbleShape\(direction: \.down\)\s*\.fill\(\.regularMaterial\)/);
   assert.doesNotMatch(
     companionSource,
     /\.environment\(\\\.colorScheme, \.dark\)|\.fill\(\.black\.opacity\(0\.58\)\)/,
-    "the pre-macOS 26 fallback must also retain the system-provided material appearance",
+    "the floating bubble must retain the system-provided material appearance",
   );
   assert.doesNotMatch(
     companionSource,
@@ -537,7 +533,7 @@ test("native pet catalogs preserve legacy selections until the Node migration ru
   assert.match(windowsTraySource, /migrationComplete[\s\S]*new\[\] \{ root \}[\s\S]*new\[\] \{ root, legacyRoot \}/);
 });
 
-test("desktop pet tooltips stay readable and use native macOS glass when available", () => {
+test("desktop pet tooltips stay readable and use SwiftUI system materials", () => {
   assert.match(petPageSource, /width: "min\(340px, calc\(100% - 40px\)\)"/);
   assert.match(petPageSource, /borderRadius: 999/);
   assert.match(petPageSource, /rgba\(255,255,255,0\.18\)/);
@@ -556,9 +552,9 @@ test("desktop pet tooltips stay readable and use native macOS glass when availab
   assert.match(petPageSource, /pet:limits/);
   assert.match(companionSource, /lineLimit\(layout == \.floating \? 2 : 3\)/);
   assert.match(companionSource, /PetBubbleSurface/);
-  assert.match(companionSource, /\.glassEffect\(/);
+  assert.doesNotMatch(companionSource, /\.glassEffect\(/);
   assert.doesNotMatch(companionSource, /NSGlassEffectView/);
-  assert.match(companionSource, /#available\(macOS 26/);
+  assert.doesNotMatch(companionSource, /#available\(macOS 26/);
   assert.match(companionSource, /activePetLimits/);
   assert.match(companionSource, /petLimitAtLimit/);
   assert.match(companionSource, /floatingUsageContent/);

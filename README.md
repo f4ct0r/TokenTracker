@@ -496,14 +496,11 @@ xcodebuild -scheme TokenTrackerBar -configuration Release -derivedDataPath build
 
 Requires **Xcode 15.2+** and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The
 Vortex particle library is vendored at `TokenTrackerBar/Vendor/Vortex` (with the
-Swift 5.10 `@retroactive` attribute guarded), and the macOS 26 Liquid Glass
-modifier falls back to the material bubble when built with an older SDK, so
-Xcode 15.2 on macOS 13 can compile and package the app locally. On Xcode 15.x
-build one architecture (`ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES`) to match the local
-machine; full release DMGs are built universal on Xcode 26 CI runners.
-
-Xcode 26 is still required to render the macOS 26 glass surface and to
-ship/notarize releases from CI.
+Swift 5.10 `@retroactive` attribute guarded), and the pet bubble uses SwiftUI's
+system materials (`.regularMaterial`) on every macOS version, so Xcode 15.2 on
+macOS 13 can compile and package the app locally. On Xcode 15.x build one
+architecture (`ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES`) to match the local machine;
+full release DMGs are built universal on Xcode 26 CI runners.
 
 ---
 
