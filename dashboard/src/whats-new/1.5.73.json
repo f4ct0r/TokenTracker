@@ -1,0 +1,15 @@
+{
+  "version": "1.5.73",
+  "items": [
+    {
+      "type": "new",
+      "en": "The macOS menu bar now has a third slot, and it defaults to a live TPS readout that follows whichever tool ran most recently today (Claude Code, Codex, ZCode, DeepSeek Harness or PI-Desktop), so Tokens, Cost and speed show side by side.",
+      "zh": "macOS 菜单栏新增第三个槽位，默认显示实时 TPS，自动跟随当天最近运行的工具有活动（Claude Code、Codex、ZCode、DeepSeek Harness 或 PI-Desktop），Token、成本和速度可同时展示。",
+      "zh-TW": "macOS 選單列新增第三個位置，預設顯示即時 TPS，自動跟隨當天最近有活動的工具（Claude Code、Codex、ZCode、DeepSeek Harness 或 PI-Desktop），Token、成本與速度可同時呈現。",
+      "ja": "macOS のメニューバーに 3 つ目のスロットが追加され、既定でライブ TPS を表示します。当日最も最近に実行されたツール（Claude Code、Codex、ZCode、DeepSeek Harness、PI-Desktop）に自動で追従し、トークン・コスト・速度を並べて表示できます。",
+      "ko": "macOS 메뉴 막대에 세 번째 슬롯이 추가되었고, 기본값이 실시간 TPS를 표시합니다. 오늘 가장 최근에 실행된 도구(Claude Code, Codex, ZCode, DeepSeek Harness, PI-Desktop)를 자동으로 따라가므로 토큰, 비용, 속도를 나란히 볼 수 있습니다.",
+      "de": "Die macOS-Menüleiste hat jetzt einen dritten Slot, der standardmäßig eine Live-TPS-Anzeige zeigt und automatisch dem Tool folgt, das heute zuletzt lief (Claude Code, Codex, ZCode, DeepSeek Harness oder PI-Desktop) – Token, Kosten und Geschwindigkeit nebeneinander.",
+      "fr": "La barre des menus de macOS dispose désormais d’un troisième emplacement, qui affiche par défaut une vitesse TPS en direct et suit automatiquement l’outil utilisé le plus récemment dans la journée (Claude Code, Codex, ZCode, DeepSeek Harness ou PI-Desktop) : jetons, coût et vitesse côte à côte."
+    }
+  ]
+}
