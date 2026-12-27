@@ -117,7 +117,7 @@ final class MenuBarAnimator {
             withTimeInterval: MenuBarRunnerPace.sprintWindow + 0.1,
             repeats: false
         ) { [weak self] _ in
-            Task { @MainActor in self?.applyCurrentState() }
+            Task { @MainActor [weak self] in self?.applyCurrentState() }
         }
         if !wasSprinting { applyCurrentState() }
     }
@@ -311,7 +311,7 @@ final class MenuBarAnimator {
         let next = (index + 1) % loop.frames.count
         frameTimer = Timer.scheduledTimer(withTimeInterval: loop.durations[index], repeats: false) { [weak self] _ in
             // No actor hop: a restart between the fire and the frame would leave two chains running.
-            MainActor.assumeIsolated {
+            MainActorCompat.assumeIsolated {
                 guard let self, let current = self.loop else { return }
                 self.onFrame?(current.frames[next])
                 self.scheduleFrame(after: next)

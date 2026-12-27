@@ -166,7 +166,7 @@ final class DynamicIslandController: NSObject {
 
         for name in [Notification.Name.NSCalendarDayChanged, .NSSystemTimeZoneDidChange] {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) {
-                [weak self] _ in Task { @MainActor in self?.refreshLocalUsage() }
+                [weak self] _ in Task { @MainActor [weak self] in self?.refreshLocalUsage() }
             })
         }
 

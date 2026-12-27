@@ -172,7 +172,8 @@ if true; then
     ACTUAL_VOL_NAME=$(basename "$MOUNT_DIR")
 
     echo "==> Applying Finder settings..."
-    osascript <<APPLESCRIPT
+    if osascript <<APPLESCRIPT
+with timeout of 30 seconds
 tell application "Finder"
     tell disk "$ACTUAL_VOL_NAME"
         open
@@ -193,7 +194,16 @@ tell application "Finder"
         close
     end tell
 end tell
+end timeout
 APPLESCRIPT
+    then
+        echo "==> Finder layout applied."
+    else
+        # Headless sessions, CI, and terminals without Automation permission
+        # cannot drive Finder. Keep the drop link + background file and finish
+        # the DMG rather than aborting after the mount succeeded.
+        echo "Warning: Finder layout skipped (AppleScript failed or timed out)."
+    fi
 
     sync
 

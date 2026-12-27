@@ -2080,29 +2080,7 @@ private struct PetBubbleSurface: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if isFloating {
-            if #available(macOS 26, *) {
-                content
-                    .glassEffect(
-                        .regular,
-                        in: BubbleShape(direction: .down)
-                    )
-                    .overlay {
-                        BubbleShape(direction: .down)
-                            .stroke(.white.opacity(0.18), lineWidth: 0.6)
-                    }
-                    .shadow(color: .black.opacity(0.16), radius: 4, y: 1)
-            } else {
-                content
-                    .background {
-                        BubbleShape(direction: .down)
-                            .fill(.regularMaterial)
-                    }
-                    .overlay {
-                        BubbleShape(direction: .down)
-                            .stroke(.white.opacity(0.18), lineWidth: 0.6)
-                    }
-                    .shadow(color: .black.opacity(0.16), radius: 4, y: 1)
-            }
+            floatingBody(content)
         } else {
             content
                 .background {
@@ -2115,6 +2093,45 @@ private struct PetBubbleSurface: ViewModifier {
                         .shadow(color: .black.opacity(0.08), radius: 1.5, y: 0.5)
                 }
         }
+    }
+
+    /// macOS 26's native glass modifier only exists in the SDK that ships with
+    /// Xcode 26 (Swift 6.2+). Older toolchains keep the material fallback so the
+    /// app still builds locally on Xcode 15.x (macOS 14.2 SDK).
+    @ViewBuilder
+    private func floatingBody(_ content: Content) -> some View {
+#if compiler(>=6.2)
+        if #available(macOS 26, *) {
+            content
+                .glassEffect(
+                    .regular,
+                    in: BubbleShape(direction: .down)
+                )
+                .overlay {
+                    BubbleShape(direction: .down)
+                        .stroke(.white.opacity(0.18), lineWidth: 0.6)
+                }
+                .shadow(color: .black.opacity(0.16), radius: 4, y: 1)
+        } else {
+            mineralFloatingBody(content)
+        }
+#else
+        mineralFloatingBody(content)
+#endif
+    }
+
+    @ViewBuilder
+    private func mineralFloatingBody(_ content: Content) -> some View {
+        content
+            .background {
+                BubbleShape(direction: .down)
+                    .fill(.regularMaterial)
+            }
+            .overlay {
+                BubbleShape(direction: .down)
+                    .stroke(.white.opacity(0.18), lineWidth: 0.6)
+            }
+            .shadow(color: .black.opacity(0.16), radius: 4, y: 1)
     }
 }
 

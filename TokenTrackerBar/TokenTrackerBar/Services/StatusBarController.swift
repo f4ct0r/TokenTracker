@@ -115,7 +115,7 @@ final class StatusBarController: NSObject {
             queue: .main
         ) { [weak self] note in
             let event = note.object as? LimitResetEvent
-            MainActor.assumeIsolated { self?.celebrateLimitReset(event: event) }
+            MainActorCompat.assumeIsolated { self?.celebrateLimitReset(event: event) }
         }
     }
 
@@ -268,7 +268,7 @@ final class StatusBarController: NSObject {
             object: NSApp,
             queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.closePopoverIfShown() }
+            MainActorCompat.assumeIsolated { self?.closePopoverIfShown() }
         }
 
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -276,7 +276,7 @@ final class StatusBarController: NSObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.closePopoverIfShown() }
+            MainActorCompat.assumeIsolated { self?.closePopoverIfShown() }
         }
 
         // A running loop does not re-read Reduce Motion on its own.
@@ -285,7 +285,7 @@ final class StatusBarController: NSObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.animator?.applyCurrentState() }
+            MainActorCompat.assumeIsolated { self?.animator?.applyCurrentState() }
         }
     }
 
@@ -354,7 +354,7 @@ final class StatusBarController: NSObject {
 
         // Reset countdowns change with time alone. An unchanged label writes nothing.
         let countdownTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.updateStatsDisplay() }
+            MainActorCompat.assumeIsolated { self?.updateStatsDisplay() }
         }
         countdownTimer.tolerance = 5
 
@@ -564,7 +564,7 @@ final class StatusBarController: NSObject {
             object: button,
             queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.updateStatsDisplay() }
+            MainActorCompat.assumeIsolated { self?.updateStatsDisplay() }
         }
         appearanceObservation = button.observe(\.effectiveAppearance) { [weak self] _, _ in
             Task { @MainActor [weak self] in self?.updateStatsDisplay() }
@@ -952,7 +952,7 @@ final class StatusBarController: NSObject {
             object: popover,
             queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.handlePopoverDidClose() }
+            MainActorCompat.assumeIsolated { self?.handlePopoverDidClose() }
         }
     }
 
@@ -1104,7 +1104,7 @@ final class StatusBarController: NSObject {
         popoverDismissMonitor = NSEvent.addGlobalMonitorForEvents(
             matching: [.leftMouseDown, .rightMouseDown]
         ) { [weak self] _ in
-            Task { @MainActor in self?.closePopoverIfShown() }
+            Task { @MainActor [weak self] in self?.closePopoverIfShown() }
         }
 
         // Opportunistically sync stale local data before refreshing the popover.
@@ -1764,7 +1764,7 @@ extension StatusBarController: NSMenuDelegate {
             object: UpdateChecker.shared,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 guard let self, let menu = self.trackedStatusMenu else { return }
                 self.applyUpdateMenuItemState(in: menu)
             }

@@ -12,9 +12,10 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "12.0"
 
 packages:
+  # Vendored (SDK-agnostic) so local Xcode 15.2 builds don't need network or
+  # Swift 5.10's @retroactive attribute; refresh by re-copying upstream zats/Vortex.
   Vortex:
-    url: https://github.com/zats/Vortex
-    revision: ef5392088d4aeb255c4eee83157dbdafcd31bf07
+    path: Vendor/Vortex
 
 targets:
   TokenTrackerBar:
@@ -216,4 +217,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tokentracker.bar.tests
+        # XcodeGen 2.47 (Xcode 15.2 era) no longer infers a product name for
+        # unit-test bundles, which leaves PRODUCT_MODULE_NAME empty.
+        PRODUCT_NAME: TokenTrackerBarTests
+        PRODUCT_MODULE_NAME: TokenTrackerBarTests
         GENERATE_INFOPLIST_FILE: YES

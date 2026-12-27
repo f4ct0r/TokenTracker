@@ -639,7 +639,7 @@ private final class IslandMenuBarIconView: NSView {
             queue: .main
         ) { [weak self] note in
             guard let image = note.object as? NSImage else { return }
-            MainActor.assumeIsolated {
+            MainActorCompat.assumeIsolated {
                 guard let self, self.isLive else { return }
                 self.show(image)
             }

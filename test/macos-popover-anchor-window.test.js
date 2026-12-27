@@ -230,11 +230,11 @@ test("menu-bar popover prefers the status-item button and uses a fresh ephemeral
   assert.match(
     didCloseObserver,
     /queue:\s*\.main/,
-    "The did-close cleanup uses MainActor.assumeIsolated, so the observer must run on the main queue.",
+    "The did-close cleanup uses MainActorCompat.assumeIsolated, so the observer must run on the main queue.",
   );
   assert.match(
     source,
-    /forName:\s*NSPopover\.didCloseNotification[\s\S]*object:\s*popover[\s\S]*\)\s*\{\s*\[weak self\]\s+_\s+in\s*MainActor\.assumeIsolated\s*\{\s*self\?\.handlePopoverDidClose\(\)\s*\}/,
+    /forName:\s*NSPopover\.didCloseNotification[\s\S]*object:\s*popover[\s\S]*\)\s*\{\s*\[weak self\]\s+_\s+in\s*MainActorCompat\.assumeIsolated\s*\{\s*self\?\.handlePopoverDidClose\(\)\s*\}/,
     "The popover did-close observer should clean up synchronously on the main actor before the next open can reuse the anchor window.",
   );
   assert.doesNotMatch(

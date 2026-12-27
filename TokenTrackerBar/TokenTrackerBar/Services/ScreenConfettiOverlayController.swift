@@ -113,7 +113,7 @@ final class ScreenConfettiOverlayController {
                 object: nil,
                 queue: .main
             ) { [weak self] _ in
-                Task { @MainActor in self?.dismiss() }
+                Task { @MainActor [weak self] in self?.dismiss() }
             }
             sleepObservers.append(observer)
         }
