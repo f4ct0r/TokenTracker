@@ -1,0 +1,25 @@
+{
+  "version": "1.5.75",
+  "items": [
+    {
+      "type": "improve",
+      "en": "The desktop dashboard and menu-bar dropdown now share one native frosted-glass style: the outer panel and sidebar blur the desktop behind them at about 65% transparency, and the dashboard loading screen uses the exact same material.",
+      "zh": "桌面仪表盘和菜单栏下拉现在统一采用同一种原生磨砂玻璃风格：外层面板与侧栏以约 65% 透明度模糊窗口后方的桌面，仪表盘加载界面也使用完全相同的磨砂材质。",
+      "zh-TW": "桌面儀表板與選單列下拉現在統一採用同一種原生磨砂玻璃風格：外層面板與側欄以約 65% 透明度模糊視窗後方的桌面，儀表板載入介面也使用完全相同的磨砂材質。",
+      "ja": "デスクトップのダッシュボードとメニューバーのドロップダウンが、1 つのネイティブなすりガラス風スタイルに統一されました。外枠とサイドバーは後ろのデスクトップを約 65% の透過率でぼかし、ダッシュボードの読み込み画面もまったく同じ素材を使用します。",
+      "ko": "데스크톱 대시보드와 메뉴 막대 드롭다운이 하나의 네이티브 반투명 유리 스타일로 통일되었습니다. 바깥 패널과 사이드바는 뒤쪽 데스크톱을 약 65% 투명도로 흐리게 보여 주며, 대시보드 로딩 화면도 완전히 같은 재질을 사용합니다.",
+      "de": "Desktop-Dashboard und Menüleisten-Dropdown nutzen jetzt einen gemeinsamen nativen Milchglas-Stil: Außenbereich und Sidebar verwischen den Desktop dahinter mit etwa 65 % Transparenz, und der Ladebildschirm des Dashboards verwendet genau dasselbe Material.",
+      "fr": "Le tableau de bord de bureau et le menu déroulant de la barre des menus partagent désormais un seul style en verre dépoli natif : le panneau extérieur et la barre latérale floutent le bureau situé derrière avec environ 65 % de transparence, et l’écran de chargement du tableau de bord utilise exactement le même matériau."
+    },
+    {
+      "type": "improve",
+      "en": "Removed the separate Liquid Glass appearance mode and its WebGL effects; controls now use one plain light/dark style that follows the system appearance, with clearer sidebar selection contrast.",
+      "zh": "移除了单独的液态玻璃外观模式及其 WebGL 效果，控件统一采用一套跟随系统的普通浅色/深色样式，侧栏选中项对比也更清晰。",
+      "zh-TW": "移除了單獨的液態玻璃外觀模式及其 WebGL 效果，控制項統一採用一套跟隨系統的普通淺色/深色樣式，側欄選中項對比也更清晰。",
+      "ja": "独立した Liquid Glass 外観モードとその WebGL 効果を廃止し、コントロールはシステムに追従する通常のライト/ダーク スタイル 1 種類に統一されました。サイドバーの選択項目のコントラストもより明確です。",
+      "ko": "별도의 Liquid Glass 외관 모드와 WebGL 효과를 제거하고, 컨트롤은 시스템을 따르는 하나의 일반 라이트/다크 스타일로 통일했습니다. 사이드바의 선택 항목 대비도 더 선명해졌습니다.",
+      "de": "Der separate Liquid-Glass-Darstellungsmodus samt WebGL-Effekten wurde entfernt; Bedienelemente nutzen jetzt ein einheitliches schlichtes Hell-/Dunkel-Design, das dem System folgt, mit deutlicherer Hervorhebung der aktiven Sidebar.",
+      "fr": "Le mode d’apparence Liquid Glass séparé et ses effets WebGL ont été supprimés ; les contrôles utilisent désormais un style clair/sombre unique qui suit le système, avec un contraste plus net pour l’élément sélectionné de la barre latérale."
+    }
+  ]
+}
