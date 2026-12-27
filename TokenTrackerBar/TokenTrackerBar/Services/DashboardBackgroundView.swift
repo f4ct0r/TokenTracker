@@ -44,7 +44,8 @@ private final class DashboardGlassLegibilityView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        let alpha: CGFloat = isDark ? 0.72 : 0.78
+        // 65% 透明：覆盖层只保留 35% 不透明底色，让桌面/后方窗口透出来。
+        let alpha: CGFloat = 0.35
         NSColor.windowBackgroundColor.withAlphaComponent(alpha).setFill()
         dirtyRect.fill()
     }

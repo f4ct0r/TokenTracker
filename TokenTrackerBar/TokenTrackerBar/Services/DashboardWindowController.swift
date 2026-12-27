@@ -865,11 +865,24 @@ private class WindowBackgroundView: NSView {
 
 /// Visual-only overlay for the initial dashboard load.
 ///
-/// WKWebView navigation can swap from the dashboard to an auth callback page
-/// while this overlay is fading or waiting to be removed. Keeping it out of
-/// hit-testing prevents a transparent stale overlay from swallowing button
-/// clicks in the WebView.
-private final class PassthroughOverlayView: WindowBackgroundView {
+/// Transparent on purpose: the shared frosted `DashboardBackgroundView` and its
+/// 35%-opaque adaptive tint already sit below the WebView, so the loading screen
+/// shows the exact same 65%-transparent material as the loaded dashboard.
+/// Keeping the overlay out of hit-testing prevents a transparent stale overlay
+/// from swallowing button clicks in the WebView while it fades.
+private final class PassthroughOverlayView: NSView {
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.backgroundColor = NSColor.clear.cgColor
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        wantsLayer = true
+        layer?.backgroundColor = NSColor.clear.cgColor
+    }
+
     override func hitTest(_ point: NSPoint) -> NSView? {
         nil
     }
